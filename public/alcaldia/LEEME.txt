@@ -1,0 +1,16 @@
+LOGO DE LA ALCALDÍA DE SANTIAGO DE CALI
+=======================================
+
+Copie aquí el archivo oficial del logo (escudo + texto "Alcaldía de Santiago de Cali")
+con este nombre exacto:
+
+    logo-alcaldia.png
+
+Recomendado: versión horizontal, fondo transparente, unos 400 px de alto.
+
+Mientras el archivo no exista, la aplicación muestra el nombre de la entidad en texto.
+
+Use únicamente la versión oficial entregada por la Oficina de Comunicaciones.
+El Manual de Identidad Visual 2024 exige que las piezas de proyectos financiados o
+cofinanciados por la Alcaldía sean revisadas y aprobadas por esa oficina,
+y prohíbe modificar el logo o usar el escudo solo.

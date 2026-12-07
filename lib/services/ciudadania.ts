@@ -1,0 +1,74 @@
+/** Servicios del portal ciudadano */
+import { docs, repos } from "@/lib/repositories";
+import { uid } from "@/lib/utils";
+import type { RegistroInput, PlanInput, ReporteInput } from "@/lib/validations";
+import type { Ciudadano, KitChecklist, PlanFamiliar, Reporte } from "@/types";
+import { registrarEvento } from "./auditoria";
+import { coordenadasDemo } from "./geo";
+
+export async function registrarCiudadano(input: RegistroInput) {
+  const ciudadanos = await repos.ciudadanos.list();
+  if (ciudadanos.some((c) => c.numeroDocumento === input.numeroDocumento && c.tipoDocumento === input.tipoDocumento)) {
+    throw new Error("Ya existe un registro de demostración con ese documento.");
+  }
+  const ciudadano: Ciudadano = { id: uid("ci"), ...input, fechaRegistro: new Date().toISOString() };
+  await repos.ciudadanos.create(ciudadano);
+  // El nuevo registro pasa a ser el perfil ciudadano activo de la demostración
+  await docs.sesion.set({ tipo: "ciudadano", ciudadanoId: ciudadano.id, usuarioId: (await docs.sesion.get())?.usuarioId ?? null });
+  await registrarEvento("Registro", "Portal ciudadano", `Nuevo registro ciudadano: ${ciudadano.nombres} ${ciudadano.apellidos}`);
+  return ciudadano;
+}
+
+export async function guardarPlan(ciudadanoId: string, input: PlanInput) {
+  const plan: PlanFamiliar = { id: ciudadanoId, ...input, actualizado: new Date().toISOString() };
+  await repos.planes.upsert(plan);
+  return plan;
+}
+
+const CAMPOS_PLAN: ((p: PlanFamiliar) => boolean)[] = [
+  (p) => !!p.direccion,
+  (p) => p.integrantes > 0,
+  (p) => !!p.apoyoEspecial,
+  (p) => !!p.contactoPrincipal.nombre && !!p.contactoPrincipal.telefono,
+  (p) => !!p.contactoAlterno.nombre && !!p.contactoAlterno.telefono,
+  (p) => !!p.puntoEncuentroBarrio,
+  (p) => !!p.puntoEncuentroExterno,
+  (p) => !!p.rutaEvacuacion,
+];
+
+export function avancePlan(plan?: PlanFamiliar | null) {
+  if (!plan) return 0;
+  return Math.round((CAMPOS_PLAN.filter((f) => f(plan)).length / CAMPOS_PLAN.length) * 100);
+}
+
+export async function actualizarChecklist(ciudadanoId: string, items: Record<string, boolean>, revisado = false) {
+  const actual = await repos.checklists.getById(ciudadanoId);
+  const checklist: KitChecklist = {
+    id: ciudadanoId,
+    items,
+    ultimaRevision: revisado ? new Date().toISOString() : actual?.ultimaRevision ?? null,
+  };
+  await repos.checklists.upsert(checklist);
+  return checklist;
+}
+
+export async function crearReporte(input: ReporteInput, ciudadanoId?: string) {
+  const reportes = await repos.reportes.list();
+  const consecutivo = reportes.reduce((max, r) => Math.max(max, Number(r.radicado.split("-").pop()) || 0), 0) + 1;
+  const ahora = new Date().toISOString();
+  const coords = await coordenadasDemo(input.comunaId);
+  const reporte: Reporte = {
+    id: uid("r"),
+    radicado: `CP-${new Date().getFullYear()}-${String(consecutivo).padStart(6, "0")}`,
+    ...input,
+    fecha: input.fecha.length === 10 ? `${input.fecha}T${ahora.slice(11)}` : input.fecha,
+    estado: "recibido",
+    ciudadanoId,
+    observaciones: [],
+    historial: [{ id: uid("hx"), fecha: ahora, autor: "Portal ciudadano", de: null, a: "recibido" }],
+    ...coords,
+  };
+  await repos.reportes.create(reporte);
+  await registrarEvento("Creación", "Reportes ciudadanos", `Se recibió el reporte ${reporte.radicado}`);
+  return reporte;
+}

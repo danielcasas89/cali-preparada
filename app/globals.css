@@ -1,0 +1,54 @@
+@import "@fontsource-variable/montserrat";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Valores RGB separados por espacio. --brand se sobrescribe desde la configuración. */
+  /* Azul institucional #004884 (portales del Estado colombiano) */
+  --brand: 0 72 132;
+  --brand-deep: 0 50 92;
+  --brand-soft: 229 238 247;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-fog text-ink antialiased;
+    font-feature-settings: "tnum" 0;
+  }
+  h1, h2, h3, h4 {
+    @apply text-ink;
+    letter-spacing: -0.015em;
+  }
+  :focus-visible {
+    outline: 2px solid rgb(var(--brand));
+    outline-offset: 2px;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  body * { visibility: hidden; }
+  #acta, #acta * { visibility: visible; }
+  #acta { position: absolute; inset: 0; padding: 32px; }
+}
+
+/* Leaflet: mantener los controles por debajo de modales y menús */
+.leaflet-container {
+  font-family: inherit;
+  z-index: 0;
+}
