@@ -13,7 +13,7 @@ const SECCIONES: [string, string][] = [
 
 export default function PrivacidadPage() {
   return (
-    <article className="mx-auto max-w-2xl">
+    <article className="max-w-2xl">
       <h1 className="text-2xl font-bold">Tratamiento de datos personales</h1>
       <p className="mt-2 text-ink-muted">Texto informativo de demostración sobre la protección de datos personales en CALI PREPARADA.</p>
       <Notice tono="alerta" className="mt-5">

@@ -48,7 +48,7 @@ export default function RegistroPage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="max-w-3xl">
       <h1 className="text-2xl font-bold">Registro ciudadano</h1>
       <p className="mt-1 text-sm text-ink-muted">Regístrese para guardar su plan familiar, revisar su kit y hacer seguimiento a sus reportes.</p>
 

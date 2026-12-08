@@ -4,9 +4,9 @@ import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CheckCircle2, ChevronDown, FileWarning, Phone } from "lucide-react";
+import { BrickWall, Building2, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, Droplets, FileWarning, Phone, UtilityPole } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, EmptyState, Field, Input, Notice, Select, Textarea } from "@/components/ui/primitives";
+import { Card, EmptyState, Field, Input, Notice, Textarea } from "@/components/ui/primitives";
 import { ComunaBarrioFields, ImageInput } from "@/components/forms/fields";
 import { EstadoReporteBadge } from "@/components/shared/status";
 import { useFeedback } from "@/components/providers/feedback-provider";
@@ -17,16 +17,22 @@ import { AVISO_123, ESTADOS_REPORTE } from "@/lib/data/constants";
 import { cn, formatDate, formatDateTime, todayISO } from "@/lib/utils";
 import type { Reporte } from "@/types";
 
+const ICONOS_RIESGO: Record<string, typeof Building2> = { grietas: Building2, muros: BrickWall, postes: UtilityPole, escapes: Droplets, otros: CircleHelp };
+const PASOS = ["Tipo de riesgo", "Ubicación y detalles", "Confirmar"];
+const CAMPOS_PASO: (keyof ReporteInput)[][] = [["tipoRiesgoId"], ["descripcion", "comunaId", "barrioId", "direccion", "fecha"], []];
+
 function NuevoReporte({ onVerMis }: { onVerMis: () => void }) {
   const { ciudadano } = useSesion();
   const cat = useCatalogos();
   const { toast } = useFeedback();
   const [enviado, setEnviado] = useState<Reporte | null>(null);
-  const { register, handleSubmit, watch, setValue, reset, formState: { errors, isSubmitting } } = useForm<ReporteInput>({
+  const [paso, setPaso] = useState(0);
+  const { register, handleSubmit, watch, setValue, reset, trigger, getValues, formState: { errors, isSubmitting } } = useForm<ReporteInput>({
     resolver: zodResolver(reporteSchema),
     defaultValues: { tipoRiesgoId: "", comunaId: ciudadano?.comunaId ?? "", barrioId: ciudadano?.barrioId ?? "", fecha: todayISO(), descripcion: "", direccion: "" },
   });
   const foto = watch("foto");
+  const tipoSel = watch("tipoRiesgoId");
 
   // Prellenar la ubicación con la del ciudadano cuando su perfil termine de cargar
   useEffect(() => {
@@ -36,12 +42,22 @@ function NuevoReporte({ onVerMis }: { onVerMis: () => void }) {
     }
   }, [ciudadano, watch, setValue]);
 
+  const subir = () => window.scrollTo({ top: 0, behavior: "smooth" });
+  const siguiente = async () => {
+    if (await trigger(CAMPOS_PASO[paso])) {
+      setPaso((p) => Math.min(p + 1, PASOS.length - 1));
+      subir();
+    }
+  };
+  const atras = () => { setPaso((p) => Math.max(p - 1, 0)); subir(); };
+
   const onSubmit = async (data: ReporteInput) => {
     try {
       const r = await crearReporte(data, ciudadano?.id);
       setEnviado(r);
       reset();
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      setPaso(0);
+      subir();
     } catch (e) {
       toast("error", "No se pudo enviar el reporte", (e as Error).message);
     }
@@ -63,38 +79,93 @@ function NuevoReporte({ onVerMis }: { onVerMis: () => void }) {
     );
   }
 
+  const v = getValues();
+
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
-      <Card className="grid gap-4 p-5 sm:grid-cols-2 sm:p-6">
-        <Field label="Tipo de riesgo" required error={errors.tipoRiesgoId?.message} className="sm:col-span-2">
-          <div className="grid gap-2 sm:grid-cols-3">
-            {cat.tiposRiesgo.filter((t) => t.activo).map((t) => (
-              <label key={t.id} className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-line p-3 text-sm has-[:checked]:border-brand has-[:checked]:bg-brand-soft/50">
-                <input type="radio" value={t.id} {...register("tipoRiesgoId")} className="mt-0.5 accent-[rgb(var(--brand))]" />
-                <span>
-                  <span className="block font-medium">{t.nombre}</span>
-                  {t.descripcion && <span className="mt-0.5 block text-xs text-ink-muted">{t.descripcion}</span>}
-                </span>
-              </label>
-            ))}
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      onKeyDown={(e) => { if (e.key === "Enter" && paso < PASOS.length - 1 && (e.target as HTMLElement).tagName !== "TEXTAREA") { e.preventDefault(); siguiente(); } }}
+      noValidate
+      className="space-y-5"
+    >
+      <div>
+        <ol className="grid grid-cols-3 gap-2" aria-label="Pasos del reporte">
+          {PASOS.map((p, i) => <li key={p} className={cn("h-1.5 rounded-full", i <= paso ? "bg-brand" : "bg-slate-200")} aria-current={i === paso ? "step" : undefined}><span className="sr-only">{p}</span></li>)}
+        </ol>
+        <p className="mt-2 text-[13px] font-semibold text-ink-muted">Paso {paso + 1} de {PASOS.length} · {PASOS[paso]}</p>
+      </div>
+
+      {paso === 0 && (
+        <fieldset>
+          <legend className="text-lg font-extrabold">¿Qué riesgo observa?</legend>
+          {errors.tipoRiesgoId && <p className="mt-1 text-sm font-medium text-peligro">{errors.tipoRiesgoId.message}</p>}
+          <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
+            {cat.tiposRiesgo.filter((t) => t.activo).map((t) => {
+              const Icon = ICONOS_RIESGO[t.id] ?? CircleHelp;
+              return (
+                <label key={t.id} className="flex cursor-pointer items-center gap-3.5 rounded-2xl border-[1.5px] border-line bg-white p-4 transition-colors hover:border-brand/40 has-[:checked]:border-2 has-[:checked]:border-brand has-[:checked]:bg-brand-soft/40">
+                  <span className={cn("grid size-12 shrink-0 place-items-center rounded-xl", tipoSel === t.id ? "bg-brand text-white" : "bg-slate-100 text-ink/70")}><Icon className="size-6" /></span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-bold leading-snug">{t.nombre}</span>
+                    {t.descripcion && <span className="mt-0.5 block text-[13px] text-ink-muted">{t.descripcion}</span>}
+                  </span>
+                  <input type="radio" value={t.id} {...register("tipoRiesgoId")} className="size-5 shrink-0 accent-[rgb(var(--brand))]" />
+                </label>
+              );
+            })}
           </div>
-        </Field>
-        <Field label="Descripción" required error={errors.descripcion?.message} className="sm:col-span-2" hint="¿Qué observa? ¿Desde cuándo? ¿Hay personas expuestas?" htmlFor="descripcion">
-          <Textarea id="descripcion" aria-invalid={!!errors.descripcion} {...register("descripcion")} />
-        </Field>
-        <ComunaBarrioFields register={register} watch={watch} setValue={setValue} errors={errors} />
-        <Field label="Dirección o ubicación" required error={errors.direccion?.message} htmlFor="direccion">
-          <Input id="direccion" placeholder="Dirección o punto de referencia" aria-invalid={!!errors.direccion} {...register("direccion")} />
-        </Field>
-        <Field label="Fecha del reporte" required error={errors.fecha?.message} htmlFor="fecha">
-          <Input id="fecha" type="date" max={todayISO()} {...register("fecha")} />
-        </Field>
-        <div className="sm:col-span-2">
-          <ImageInput value={foto} onChange={(v) => setValue("foto", v)} label="Fotografía (opcional)" />
-        </div>
-      </Card>
-      <div className="flex justify-end">
-        <Button type="submit" variant="primary" size="lg" loading={isSubmitting} className="w-full sm:w-auto">Enviar reporte</Button>
+        </fieldset>
+      )}
+
+      {paso === 1 && (
+        <Card className="grid gap-4 rounded-2xl p-5 sm:grid-cols-2 sm:p-6">
+          <h2 className="text-lg font-extrabold sm:col-span-2">¿Dónde está y qué observa?</h2>
+          <Field label="Descripción" required error={errors.descripcion?.message} className="sm:col-span-2" hint="¿Qué observa? ¿Desde cuándo? ¿Hay personas expuestas?" htmlFor="descripcion">
+            <Textarea id="descripcion" aria-invalid={!!errors.descripcion} {...register("descripcion")} />
+          </Field>
+          <ComunaBarrioFields register={register} watch={watch} setValue={setValue} errors={errors} />
+          <Field label="Dirección o ubicación" required error={errors.direccion?.message} htmlFor="direccion">
+            <Input id="direccion" placeholder="Dirección o punto de referencia" aria-invalid={!!errors.direccion} {...register("direccion")} />
+          </Field>
+          <Field label="Fecha del reporte" required error={errors.fecha?.message} htmlFor="fecha">
+            <Input id="fecha" type="date" max={todayISO()} {...register("fecha")} />
+          </Field>
+          <div className="sm:col-span-2">
+            <ImageInput value={foto} onChange={(f) => setValue("foto", f)} label="Fotografía (opcional)" />
+          </div>
+        </Card>
+      )}
+
+      {paso === 2 && (
+        <Card className="rounded-2xl p-5 sm:p-6">
+          <h2 className="text-lg font-extrabold">Revise y envíe su reporte</h2>
+          <dl className="mt-4 divide-y divide-line text-sm">
+            {[
+              ["Tipo de riesgo", cat.tipoRiesgo(v.tipoRiesgoId)],
+              ["Descripción", v.descripcion],
+              ["Ubicación", `${v.direccion} · ${cat.barrio(v.barrioId)}, ${cat.comuna(v.comunaId)}`],
+              ["Fecha", formatDate(v.fecha)],
+            ].map(([k, val]) => (
+              <div key={k} className="grid gap-1 py-3 sm:grid-cols-[160px_1fr]">
+                <dt className="font-semibold text-ink-muted">{k}</dt>
+                <dd className="whitespace-pre-line">{val}</dd>
+              </div>
+            ))}
+          </dl>
+          {foto && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={foto} alt="Fotografía adjunta" className="mt-2 max-h-48 rounded-xl border border-line object-cover" />
+          )}
+        </Card>
+      )}
+
+      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-between">
+        {paso > 0 ? <Button variant="outline" size="lg" onClick={atras}><ChevronLeft /> Atrás</Button> : <span />}
+        {paso < PASOS.length - 1 ? (
+          <Button size="lg" onClick={siguiente} className="w-full sm:w-auto">Continuar <ChevronRight /></Button>
+        ) : (
+          <Button type="submit" variant="secondary" size="lg" loading={isSubmitting} className="w-full sm:w-auto">Enviar reporte</Button>
+        )}
       </div>
     </form>
   );
@@ -171,8 +242,8 @@ function ReportesContent() {
   const setTab = (t: string) => router.replace(t === "mis" ? "/portal-ciudadano/reportes?tab=mis" : "/portal-ciudadano/reportes", { scroll: false });
 
   return (
-    <div className="mx-auto max-w-3xl">
-      <h1 className="text-2xl font-bold">Reportar un riesgo</h1>
+    <div className="max-w-3xl">
+      <h1 className="text-2xl font-extrabold">Reportar un riesgo</h1>
       <p className="mt-1 text-sm text-ink-muted">Informe situaciones de riesgo en su barrio para que el equipo del programa las revise.</p>
 
       <Notice tono="peligro" className="mt-5" title="¿Hay peligro inmediato?">
@@ -180,9 +251,9 @@ function ReportesContent() {
         <a href="tel:123" className="mt-2 inline-flex items-center gap-1 font-semibold underline"><Phone className="size-3.5" /> Llamar al 123</a>
       </Notice>
 
-      <div className="mt-6 inline-flex rounded-lg border border-line bg-white p-1" role="tablist">
+      <div className="mt-6 inline-flex rounded-xl bg-slate-200/60 p-1" role="tablist">
         {[["nuevo", "Nuevo reporte"], ["mis", "Mis reportes"]].map(([id, label]) => (
-          <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={cn("rounded-md px-4 py-1.5 text-sm font-medium", tab === id ? "bg-brand text-white" : "text-ink-muted hover:text-ink")}>
+          <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={cn("rounded-lg px-4 py-2 text-sm font-semibold", tab === id ? "bg-white text-brand shadow-card" : "text-ink-muted hover:text-ink")}>
             {label}
           </button>
         ))}

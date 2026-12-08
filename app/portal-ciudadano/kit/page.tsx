@@ -9,6 +9,7 @@ import { actualizarChecklist } from "@/lib/services/ciudadania";
 import { avanceKit, DIAS_REVISION_KIT, estadoRevisionKit } from "@/lib/services/portal-helpers";
 import { KIT_ITEMS } from "@/lib/data/constants";
 import { cn, formatDate } from "@/lib/utils";
+import { PreparateTabs } from "@/components/layout/preparate-tabs";
 
 export default function KitPage() {
   const { ciudadano } = useSesion();
@@ -29,6 +30,8 @@ export default function KitPage() {
   };
 
   return (
+    <div className="space-y-6">
+    <PreparateTabs />
     <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
       <div className="min-w-0">
         <h1 className="text-2xl font-bold">Mi kit de emergencia</h1>
@@ -64,7 +67,7 @@ export default function KitPage() {
         </Card>
       </div>
 
-      <aside className="space-y-4 lg:sticky lg:top-32 lg:self-start">
+      <aside className="space-y-4 lg:sticky lg:top-20 lg:self-start">
         <Card className="p-5">
           <p className="text-sm text-ink-muted">Preparación del kit</p>
           <p className="tabular mt-1 text-3xl font-bold">{avance}%</p>
@@ -90,6 +93,7 @@ export default function KitPage() {
           <Info className="size-3.5 shrink-0" /> Los recordatorios se muestran dentro de la plataforma. No se envían notificaciones reales en la demostración.
         </p>
       </aside>
+    </div>
     </div>
   );
 }
