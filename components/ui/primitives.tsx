@@ -13,7 +13,7 @@ export function CardHeader({ title, description, action, className }: { title: R
   return (
     <div className={cn("flex items-start justify-between gap-4 border-b border-line px-5 py-4", className)}>
       <div className="min-w-0">
-        <h3 className="text-[15px] font-semibold">{title}</h3>
+        <h3 className="text-[15px] font-bold">{title}</h3>
         {description && <p className="mt-0.5 text-[13px] text-ink-muted">{description}</p>}
       </div>
       {action}
@@ -164,7 +164,7 @@ export function PageHeader({ title, description, actions }: { title: string; des
   return (
     <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <h1 className="text-[22px] font-bold leading-tight sm:text-2xl">{title}</h1>
+        <h1 className="text-[22px] font-extrabold leading-tight sm:text-[26px]">{title}</h1>
         {description && <p className="mt-1 max-w-2xl text-sm text-ink-muted">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}

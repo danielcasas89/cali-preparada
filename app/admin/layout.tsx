@@ -9,14 +9,14 @@ import type { ModuloKey } from "@/types";
 
 const NAV: (NavItem & { modulo: ModuloKey })[] = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, modulo: "dashboard" },
-  { href: "/admin/hogares", label: "Caracterización", icon: Home, modulo: "hogares" },
-  { href: "/admin/mapa", label: "Visor geográfico", icon: Map, modulo: "mapa" },
-  { href: "/admin/reportes", label: "Reportes ciudadanos", icon: MessageSquareWarning, modulo: "reportes" },
-  { href: "/admin/actividades", label: "Actividades", icon: GraduationCap, modulo: "actividades" },
-  { href: "/admin/kits", label: "Kits físicos", icon: Boxes, modulo: "kits" },
-  { href: "/admin/contenidos", label: "Contenidos", icon: FileText, modulo: "contenidos" },
-  { href: "/admin/comunicaciones", label: "Comunicaciones", icon: Megaphone, modulo: "comunicaciones" },
-  { href: "/admin/informes", label: "Informes", icon: BarChart3, modulo: "informes" },
+  { href: "/admin/reportes", label: "Reportes", icon: MessageSquareWarning, modulo: "reportes", grupo: "Atención" },
+  { href: "/admin/mapa", label: "Visor geográfico", icon: Map, modulo: "mapa", grupo: "Atención" },
+  { href: "/admin/hogares", label: "Caracterización", icon: Home, modulo: "hogares", grupo: "Territorio" },
+  { href: "/admin/actividades", label: "Actividades", icon: GraduationCap, modulo: "actividades", grupo: "Territorio" },
+  { href: "/admin/kits", label: "Kits físicos", icon: Boxes, modulo: "kits", grupo: "Territorio" },
+  { href: "/admin/contenidos", label: "Contenidos", icon: FileText, modulo: "contenidos", grupo: "Comunicación" },
+  { href: "/admin/comunicaciones", label: "Comunicaciones", icon: Megaphone, modulo: "comunicaciones", grupo: "Comunicación" },
+  { href: "/admin/informes", label: "Informes", icon: BarChart3, modulo: "informes", grupo: "Análisis" },
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -30,7 +30,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const links = [{ href: "/portal-ciudadano", label: "Ver portal ciudadano" }];
 
   return (
-    <AppShell area="Panel administrativo · Secretaría de Gestión del Riesgo" tone="dark" nav={nav} links={links}>
+    <AppShell
+      area="Panel administrativo"
+      entidad="Secretaría de Gestión del Riesgo"
+      nav={nav}
+      links={links}
+      alerta={esUsuario && puedeVer("reportes") ? { href: "/admin/reportes", total: pendientes, label: "Reportes sin revisar" } : undefined}
+    >
       {cargando ? null : !esUsuario ? (
         <AccessGate mensaje="El panel administrativo es para funcionarios del programa. Está navegando con el perfil ciudadano." />
       ) : (

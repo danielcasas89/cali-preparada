@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Boxes, Bus, GraduationCap, Home, Inbox, Store, UserPlus, Clock } from "lucide-react";
+import { Boxes, Bus, ChevronRight, ClipboardCheck, GraduationCap, Home, Inbox, MessageSquareWarning, Store, UserPlus, Clock } from "lucide-react";
 import { Card, CardHeader, Progress, PageHeader, Skeleton } from "@/components/ui/primitives";
 import { GroupedBarChart, HorizontalBars, SERIE, SimpleBarChart } from "@/components/charts/charts";
 import { useCatalogos, useCollection, useSesion } from "@/lib/hooks/use-data";
@@ -23,12 +23,18 @@ export default function DashboardPage() {
 
   const ind = calcularIndicadores({ hogares, actividades, kits, reportes, ciudadanos });
   const kpis = [
-    { label: "Hogares caracterizados", value: ind.hogares, meta: METAS.hogares, icon: Home, href: "/admin/hogares" },
-    { label: "Personas capacitadas", value: ind.capacitados, meta: METAS.capacitados, icon: GraduationCap, href: "/admin/actividades" },
-    { label: "Kits entregados", value: ind.kitsEntregados, meta: METAS.kits, icon: Boxes, href: "/admin/kits" },
-    { label: "Jornadas en el MIO", value: ind.jornadasMio, meta: METAS.jornadasMio, icon: Bus, href: "/admin/actividades" },
-    { label: "Jornadas en bulevares y C. C.", value: ind.jornadasBulevares, meta: METAS.jornadasBulevares, icon: Store, href: "/admin/actividades" },
+    { label: "Hogares caracterizados", value: ind.hogares, meta: METAS.hogares, icon: Home, href: "/admin/hogares", tono: "bg-brand-soft text-brand" },
+    { label: "Personas capacitadas", value: ind.capacitados, meta: METAS.capacitados, icon: GraduationCap, href: "/admin/actividades", tono: "bg-guadua-soft text-guadua-dark" },
+    { label: "Kits entregados", value: ind.kitsEntregados, meta: METAS.kits, icon: Boxes, href: "/admin/kits", tono: "bg-oro-soft text-alerta" },
+    { label: "Jornadas en el MIO", value: ind.jornadasMio, meta: METAS.jornadasMio, icon: Bus, href: "/admin/actividades", tono: "bg-violet-50 text-violet-700" },
+    { label: "Jornadas en bulevares y C. C.", value: ind.jornadasBulevares, meta: METAS.jornadasBulevares, icon: Store, href: "/admin/actividades", tono: "bg-sky-50 text-sky-700" },
   ];
+  const sinRevisar = reportes.filter((r) => r.estado === "recibido").length;
+  const porVerificar = hogares.filter((h) => h.estado === "completa").length;
+  const pendientes = [
+    { total: sinRevisar, titulo: sinRevisar === 1 ? "reporte ciudadano sin revisar" : "reportes ciudadanos sin revisar", href: "/admin/reportes", icon: MessageSquareWarning },
+    { total: porVerificar, titulo: porVerificar === 1 ? "encuesta completa por verificar" : "encuestas completas por verificar", href: "/admin/hogares", icon: ClipboardCheck },
+  ].filter((p) => p.total > 0);
   const porComuna = hogaresPorComuna(hogares, cat.comunas);
   const porSemana = actividadesPorSemana(actividades);
   const porTipo = conteoPor(reportes, (r) => r.tipoRiesgoId);
@@ -44,16 +50,37 @@ export default function DashboardPage() {
         description={`Hola, ${usuario?.nombre.split(" ")[0] ?? ""}. Indicadores calculados con los datos de demostración; se actualizan al crear o editar registros.`}
       />
 
+      {pendientes.length > 0 && (
+        <section className="mb-6 flex flex-col gap-4 rounded-3xl bg-gradient-to-br from-brand to-brand-deep p-5 text-white sm:p-6 lg:flex-row lg:items-center">
+          <div className="lg:w-64 lg:shrink-0">
+            <p className="text-xs font-extrabold uppercase tracking-[0.08em] text-sky-200">Requiere atención</p>
+            <p className="mt-1 text-xl font-extrabold text-white">Pendientes del equipo</p>
+          </div>
+          <div className="grid flex-1 gap-3 sm:grid-cols-2">
+            {pendientes.map((p) => (
+              <Link key={p.href} href={p.href} className="group flex items-center gap-4 rounded-2xl bg-white/10 p-4 ring-1 ring-inset ring-white/15 transition-colors hover:bg-white/15">
+                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-white text-brand"><p.icon className="size-5" /></span>
+                <span className="min-w-0 flex-1">
+                  <span className="tabular block text-2xl font-extrabold leading-none">{p.total}</span>
+                  <span className="mt-1 block text-sm text-white/85">{p.titulo}</span>
+                </span>
+                <span className="hidden items-center gap-1 text-sm font-bold sm:flex">Revisar <ChevronRight className="size-4 transition-transform group-hover:translate-x-0.5" /></span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         {kpis.map((k) => {
           const p = pct(k.value, k.meta);
           return (
-            <Link key={k.label} href={k.href} className="rounded-card border border-line bg-white p-5 shadow-card transition-colors hover:border-brand/30">
-              <div className="flex items-center justify-between">
-                <p className="text-[13px] font-medium text-ink-muted">{k.label}</p>
-                <k.icon className="size-4 text-ink-faint" />
+            <Link key={k.label} href={k.href} className="flex flex-col rounded-card border border-line bg-white p-5 shadow-card transition-colors hover:border-brand/30">
+              <div className="flex items-start justify-between gap-3">
+                <p className="text-[13px] font-semibold text-ink-muted">{k.label}</p>
+                <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl", k.tono)}><k.icon className="size-[18px]" /></span>
               </div>
-              <p className="tabular mt-3 text-[28px] font-bold leading-none">{formatNumber(k.value)}</p>
+              <p className="tabular mt-auto pt-3 text-[30px] font-extrabold leading-none">{formatNumber(k.value)}</p>
               <p className="mt-1 text-xs text-ink-muted">Meta {formatNumber(k.meta)} · {p}%</p>
               <Progress value={p} className="mt-3" tono="guadua" label={k.label} />
             </Link>
@@ -72,7 +99,7 @@ export default function DashboardPage() {
               <s.icon className="size-5" />
             </div>
             <div>
-              <p className="tabular text-xl font-bold">{s.value}</p>
+              <p className="tabular text-xl font-extrabold">{s.value}</p>
               <p className="text-[13px] text-ink-muted">{s.label}</p>
             </div>
           </Link>

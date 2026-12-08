@@ -37,7 +37,7 @@ const config: Config = {
         peligro: { DEFAULT: "#C8211A", soft: "#FCE9E7" },
       },
       borderRadius: {
-        card: "12px",
+        card: "16px",
       },
       boxShadow: {
         card: "0 1px 2px rgba(0, 50, 92, 0.06), 0 1px 1px rgba(0, 50, 92, 0.03)",
