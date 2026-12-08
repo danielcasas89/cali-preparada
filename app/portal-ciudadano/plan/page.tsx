@@ -1,14 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CheckCircle2, Circle, MapPin, Pencil, Phone, Route, Users } from "lucide-react";
+import { Check, CheckCircle2, ChevronRight, Circle, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, Field, Input, Progress, Textarea } from "@/components/ui/primitives";
 import { useFeedback } from "@/components/providers/feedback-provider";
 import { useCollection, useSesion } from "@/lib/hooks/use-data";
 import { avancePlan, guardarPlan } from "@/lib/services/ciudadania";
+import { PASOS_PLAN } from "@/lib/services/portal-helpers";
+import { PreparateTabs } from "@/components/layout/preparate-tabs";
 import { planSchema, type PlanInput } from "@/lib/validations";
 import { cn, formatDateTime } from "@/lib/utils";
 import type { PlanFamiliar } from "@/types";
@@ -25,7 +28,10 @@ const vacio: PlanInput = {
   informacionAdicional: "",
 };
 
-export default function PlanPage() {
+function PlanContent() {
+  const params = useSearchParams();
+  const router = useRouter();
+  const pasoParam = params.get("paso");
   const { ciudadano } = useSesion();
   const { data: planes, loading } = useCollection("planes");
   const { toast } = useFeedback();
@@ -42,6 +48,24 @@ export default function PlanPage() {
     reset(plan ? { ...vacio, ...plan } : { ...vacio, direccion: ciudadano?.direccion ?? "" });
     if (!plan) setEditando(true);
   }, [loading, plan, ciudadano, reset]);
+
+  // ?paso=<id> abre el formulario en el campo de ese paso (enlace desde «Su siguiente paso»)
+  useEffect(() => {
+    if (loading || !pasoParam) return;
+    const paso = PASOS_PLAN.find((p) => p.id === pasoParam);
+    if (paso) irAPaso(paso.campo);
+    router.replace("/portal-ciudadano/plan", { scroll: false });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading, pasoParam]);
+
+  function irAPaso(campo: string) {
+    setEditando(true);
+    window.setTimeout(() => {
+      const el = document.getElementById(campo);
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+      el?.focus({ preventScroll: true });
+    }, 60);
+  }
 
   if (!ciudadano || loading) return null;
 
@@ -66,17 +90,22 @@ export default function PlanPage() {
     ["Ruta de evacuación", !!(editando ? valores.rutaEvacuacion : plan?.rutaEvacuacion)],
   ];
 
+  const hechos = plan ? PASOS_PLAN.filter((p) => p.completo(plan)).length : 0;
+  const actual = plan ? PASOS_PLAN.findIndex((p) => !p.completo(plan)) : 0;
+
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
+    <div className="space-y-6">
+    <PreparateTabs />
+    <div className={cn("grid gap-6", editando ? "lg:grid-cols-[1fr_300px]" : "max-w-3xl")}>
       <div className="min-w-0">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold">Mi plan familiar</h1>
+            <h1 className="text-2xl font-extrabold">Mi plan familiar</h1>
             <p className="mt-1 text-sm text-ink-muted">Acuerden qué hará cada integrante del hogar si ocurre un sismo.</p>
           </div>
           {!editando && (
             <Button variant="outline" onClick={() => setEditando(true)}>
-              <Pencil /> Editar plan
+              <Pencil /> Editar todo
             </Button>
           )}
         </div>
@@ -113,14 +142,14 @@ export default function PlanPage() {
 
             <Card className="grid gap-4 p-5 sm:grid-cols-2">
               <h2 className="font-semibold sm:col-span-2">Puntos de encuentro y evacuación</h2>
-              <Field label="Punto de encuentro dentro del barrio" htmlFor="pb">
-                <Input id="pb" placeholder="Ej.: parque principal" {...register("puntoEncuentroBarrio")} />
+              <Field label="Punto de encuentro dentro del barrio" htmlFor="puntoEncuentroBarrio">
+                <Input id="puntoEncuentroBarrio" placeholder="Ej.: parque principal" {...register("puntoEncuentroBarrio")} />
               </Field>
-              <Field label="Punto de encuentro fuera del barrio" htmlFor="pe">
-                <Input id="pe" placeholder="Ej.: casa de un familiar" {...register("puntoEncuentroExterno")} />
+              <Field label="Punto de encuentro fuera del barrio" htmlFor="puntoEncuentroExterno">
+                <Input id="puntoEncuentroExterno" placeholder="Ej.: casa de un familiar" {...register("puntoEncuentroExterno")} />
               </Field>
-              <Field label="Ruta de evacuación" className="sm:col-span-2" hint="Describa el recorrido desde su vivienda hasta un lugar abierto y seguro" htmlFor="ruta">
-                <Textarea id="ruta" {...register("rutaEvacuacion")} />
+              <Field label="Ruta de evacuación" className="sm:col-span-2" hint="Describa el recorrido desde su vivienda hasta un lugar abierto y seguro" htmlFor="rutaEvacuacion">
+                <Textarea id="rutaEvacuacion" {...register("rutaEvacuacion")} />
               </Field>
               <Field label="Información adicional" className="sm:col-span-2" hint="Medicamentos, mascotas, documentos o cualquier dato útil" htmlFor="info">
                 <Textarea id="info" {...register("informacionAdicional")} />
@@ -135,41 +164,56 @@ export default function PlanPage() {
             </div>
           </form>
         ) : plan ? (
-          <div className="mt-6 grid gap-4 sm:grid-cols-2">
-            <Card className="p-5">
-              <div className="flex items-center gap-2 text-sm font-semibold"><Users className="size-4 text-guadua" /> Hogar</div>
-              <p className="mt-3 text-sm">{plan.direccion || "Sin dirección"}</p>
-              <p className="mt-1 text-sm text-ink-muted">{plan.integrantes} integrantes</p>
-              {plan.apoyoEspecial && <p className="mt-2 text-sm"><span className="text-ink-muted">Apoyo especial:</span> {plan.apoyoEspecial}</p>}
+          <div className="mt-6 space-y-3">
+            <Card className="flex items-center gap-4 rounded-2xl p-5">
+              <div className="relative size-16 shrink-0">
+                <svg viewBox="0 0 80 80" className="size-full -rotate-90" aria-hidden>
+                  <circle cx="40" cy="40" r="32" fill="none" stroke="#E3E8EE" strokeWidth="9" />
+                  <circle cx="40" cy="40" r="32" fill="none" stroke="rgb(var(--brand))" strokeWidth="9" strokeLinecap="round" strokeDasharray={2 * Math.PI * 32} strokeDashoffset={2 * Math.PI * 32 * (1 - hechos / PASOS_PLAN.length)} />
+                </svg>
+                <span className="tabular absolute inset-0 grid place-items-center text-sm font-extrabold">{hechos}/{PASOS_PLAN.length}</span>
+              </div>
+              <div>
+                <p className="font-extrabold">{avance === 100 ? "¡Su plan está completo!" : `Su plan va en ${avance}%`}</p>
+                <p className="mt-0.5 text-[13px] text-ink-muted">{avance === 100 ? "Repáselo con su familia y actualícelo si algo cambia." : "Complete los pasos en orden. Puede guardar y seguir después."}</p>
+                <p className="mt-1 text-xs text-ink-faint">Última actualización: {formatDateTime(plan.actualizado)}</p>
+              </div>
             </Card>
-            <Card className="p-5">
-              <div className="flex items-center gap-2 text-sm font-semibold"><Phone className="size-4 text-guadua" /> Contactos</div>
-              {[plan.contactoPrincipal, plan.contactoAlterno].map((c, i) => (
-                <div key={i} className="mt-3 text-sm">
-                  <p className="text-xs text-ink-muted">{i === 0 ? "Principal" : "Alternativo"}</p>
-                  {c.nombre ? (
-                    <p>{c.nombre} {c.parentesco && <span className="text-ink-muted">({c.parentesco})</span>} · <a className="text-brand underline-offset-2 hover:underline" href={`tel:${c.telefono.replace(/\s/g, "")}`}>{c.telefono}</a></p>
-                  ) : <p className="text-ink-faint">Pendiente</p>}
-                </div>
-              ))}
-            </Card>
-            <Card className="p-5">
-              <div className="flex items-center gap-2 text-sm font-semibold"><MapPin className="size-4 text-guadua" /> Puntos de encuentro</div>
-              <p className="mt-3 text-xs text-ink-muted">En el barrio</p>
-              <p className="text-sm">{plan.puntoEncuentroBarrio || <span className="text-ink-faint">Pendiente</span>}</p>
-              <p className="mt-2 text-xs text-ink-muted">Fuera del barrio</p>
-              <p className="text-sm">{plan.puntoEncuentroExterno || <span className="text-ink-faint">Pendiente</span>}</p>
-            </Card>
-            <Card className="p-5">
-              <div className="flex items-center gap-2 text-sm font-semibold"><Route className="size-4 text-guadua" /> Ruta de evacuación</div>
-              <p className="mt-3 whitespace-pre-line text-sm">{plan.rutaEvacuacion || <span className="text-ink-faint">Pendiente</span>}</p>
-              {plan.informacionAdicional && <p className="mt-3 whitespace-pre-line text-sm text-ink-muted">{plan.informacionAdicional}</p>}
-            </Card>
+            <ol className="space-y-2.5" aria-label="Pasos del plan familiar">
+              {PASOS_PLAN.map((paso, i) => {
+                const ok = paso.completo(plan);
+                const esActual = i === actual;
+                return (
+                  <li key={paso.id}>
+                    <button
+                      onClick={() => irAPaso(paso.campo)}
+                      className={cn(
+                        "flex w-full items-center gap-4 rounded-2xl border bg-white px-4 py-3.5 text-left transition-colors hover:border-brand/40 sm:px-5",
+                        esActual ? "border-2 border-brand" : "border-line",
+                      )}
+                    >
+                      <span className={cn("grid size-9 shrink-0 place-items-center rounded-full text-sm font-extrabold", ok ? "bg-guadua text-white" : esActual ? "bg-brand text-white" : "bg-slate-100 text-ink-muted")}>
+                        {ok ? <Check className="size-4" /> : i + 1}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-bold">{paso.titulo}</span>
+                        <span className={cn("block truncate text-[13px]", ok ? "text-ink-muted" : esActual ? "font-semibold text-brand" : "text-ink-faint")}>
+                          {ok ? paso.resumen(plan) : esActual ? `Siguiente · ${paso.minutos} min` : "Pendiente"}
+                        </span>
+                      </span>
+                      <span className="hidden text-sm font-bold text-brand sm:inline">{ok ? "Editar" : "Completar"}</span>
+                      <ChevronRight className={cn("size-5 shrink-0", esActual ? "text-brand" : "text-ink-faint")} />
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
           </div>
         ) : null}
       </div>
 
-      <aside className="lg:sticky lg:top-32 lg:self-start">
+      {editando && (
+      <aside className="lg:sticky lg:top-20 lg:self-start">
         <Card className="p-5">
           <p className="text-sm text-ink-muted">Diligenciamiento</p>
           <p className="tabular mt-1 text-3xl font-bold">{avance}%</p>
@@ -185,6 +229,16 @@ export default function PlanPage() {
           {plan && <p className="mt-5 text-xs text-ink-faint">Última actualización: {formatDateTime(plan.actualizado)}</p>}
         </Card>
       </aside>
+      )}
     </div>
+    </div>
+  );
+}
+
+export default function PlanPage() {
+  return (
+    <Suspense>
+      <PlanContent />
+    </Suspense>
   );
 }

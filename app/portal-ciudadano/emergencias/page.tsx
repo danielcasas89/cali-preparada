@@ -11,7 +11,7 @@ const LINEAS = [
 
 export default function EmergenciasPage() {
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="max-w-3xl">
       <h1 className="text-2xl font-bold">Directorio de emergencias</h1>
       <p className="mt-1 text-sm text-ink-muted">Toque un número para llamar desde su celular.</p>
 

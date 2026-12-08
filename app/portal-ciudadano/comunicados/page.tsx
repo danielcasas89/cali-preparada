@@ -16,7 +16,7 @@ export default function ComunicadosPage() {
   const lista = comunicadosVisibles(comunicados, ciudadano?.comunaId).filter((c) => filtro === "todas" || c.categoria === filtro);
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="max-w-3xl">
       <h1 className="text-2xl font-bold">Mensajes y comunicados</h1>
       <p className="mt-1 text-sm text-ink-muted">Información de prevención, campañas y mensajes para su comuna.</p>
       <Notice tono="alerta" className="mt-5">{AVISO_COMUNICADOS}</Notice>
