@@ -8,6 +8,7 @@ import { cambiarSesion } from "@/lib/services/sistema";
 import { resetDemoData } from "@/lib/services/bootstrap";
 import { useFeedback } from "@/components/providers/feedback-provider";
 import { cn, initials } from "@/lib/utils";
+import { DEMO_CIUDADANO_ID } from "@/lib/data/seed";
 
 const PRINCIPALES = ["admin_institucional"];
 
@@ -19,6 +20,7 @@ export function ProfileSwitcher({ dark = false, align = "right" }: { dark?: bool
   const { sesion, usuario, rol, ciudadano } = useSesion();
   const { data: usuarios } = useCollection("usuarios");
   const { data: roles } = useCollection("roles");
+  const { data: ciudadanos } = useCollection("ciudadanos");
 
   useEffect(() => {
     if (!open) return;
@@ -40,8 +42,8 @@ export function ProfileSwitcher({ dark = false, align = "right" }: { dark?: bool
   const principales = PRINCIPALES.map((rid) => activos.find((u) => u.rolId === rid)).filter(Boolean) as typeof activos;
   const otros = activos.filter((u) => !principales.includes(u));
 
-  const elegirCiudadano = async () => {
-    await cambiarSesion({ ...sesion, tipo: "ciudadano" });
+  const elegirCiudadano = async (ciudadanoId: string) => {
+    await cambiarSesion({ ...sesion, tipo: "ciudadano", ciudadanoId });
     setOpen(false);
     router.push("/portal-ciudadano");
   };
@@ -64,8 +66,9 @@ export function ProfileSwitcher({ dark = false, align = "right" }: { dark?: bool
   };
 
   const esCiudadano = sesion.tipo === "ciudadano";
-  const nombreActual = esCiudadano ? `${ciudadano?.nombres ?? ""} ${ciudadano?.apellidos ?? ""}`.trim() : usuario?.nombre ?? "Usuario";
-  const perfilActual = esCiudadano ? "Ciudadano" : rol?.nombre ?? "Sin rol";
+  const nombreActual = esCiudadano ? (ciudadano ? `${ciudadano.nombres} ${ciudadano.apellidos}` : "") : usuario?.nombre ?? "Usuario";
+  const perfilActual = esCiudadano ? (ciudadano ? "Ciudadano" : "Visitante sin cuenta") : rol?.nombre ?? "Sin rol";
+  const ciudadanoDemo = ciudadano ?? ciudadanos.find((c) => c.id === DEMO_CIUDADANO_ID);
 
   const Item = ({ active, title, subtitle, onClick }: { active: boolean; title: string; subtitle: string; onClick: () => void }) => (
     <button onClick={onClick} className={cn("flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left hover:bg-fog", active && "bg-brand-soft/60")}>
@@ -93,7 +96,7 @@ export function ProfileSwitcher({ dark = false, align = "right" }: { dark?: bool
           {nombreActual ? initials(nombreActual) : <UserRound className="size-4" />}
         </span>
         <span className="hidden min-w-0 sm:block">
-          <span className={cn("block max-w-[160px] truncate text-[13px] font-semibold", dark ? "text-white" : "text-ink")}>{nombreActual}</span>
+          <span className={cn("block max-w-[160px] truncate text-[13px] font-semibold", dark ? "text-white" : "text-ink")}>{nombreActual || "Visitante"}</span>
           <span className={cn("block max-w-[160px] truncate text-[11px]", dark ? "text-white/65" : "text-ink-muted")}>{perfilActual}</span>
         </span>
         <ChevronDown className={cn("size-4", dark ? "text-white/70" : "text-ink-muted")} />
@@ -102,8 +105,9 @@ export function ProfileSwitcher({ dark = false, align = "right" }: { dark?: bool
       {open && (
         <div role="menu" className={cn("absolute z-40 mt-2 w-[300px] animate-slide-up rounded-card border border-line bg-white p-2 shadow-pop", align === "right" ? "right-0" : "left-0")}>
           <p className="px-2.5 pb-1.5 pt-1 text-xs text-ink-muted">Cambiar perfil de demostración</p>
-          {ciudadano && (
-            <Item active={esCiudadano} title={`${ciudadano.nombres} ${ciudadano.apellidos}`} subtitle="Ciudadano" onClick={elegirCiudadano} />
+          <Item active={esCiudadano && !ciudadano} title="Portal público, sin cuenta" subtitle="Visitante" onClick={() => elegirCiudadano("")} />
+          {ciudadanoDemo && (
+            <Item active={esCiudadano && !!ciudadano} title={`${ciudadanoDemo.nombres} ${ciudadanoDemo.apellidos}`} subtitle="Ciudadano registrado" onClick={() => elegirCiudadano(ciudadanoDemo.id)} />
           )}
           {principales.map((u) => (
             <Item key={u.id} active={!esCiudadano && usuario?.id === u.id} title={u.nombre} subtitle={rolNombre(u.rolId)} onClick={() => elegirUsuario(u.id)} />

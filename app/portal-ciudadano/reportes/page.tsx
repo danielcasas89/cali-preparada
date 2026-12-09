@@ -243,8 +243,8 @@ function ReportesContent() {
 
   return (
     <div className="max-w-3xl">
-      <h1 className="text-2xl font-extrabold">Reportar un riesgo</h1>
-      <p className="mt-1 text-sm text-ink-muted">Informe situaciones de riesgo en su barrio para que el equipo del programa las revise.</p>
+      <h1 className="text-2xl font-extrabold">Reportar una emergencia</h1>
+      <p className="mt-1 text-sm text-ink-muted">Informe emergencias y situaciones de riesgo en su barrio para que el equipo del programa las revise.</p>
 
       <Notice tono="peligro" className="mt-5" title="¿Hay peligro inmediato?">
         {AVISO_123}{" "}
