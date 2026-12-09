@@ -21,6 +21,12 @@ export const registroSchema = z.object({
 });
 export type RegistroInput = z.infer<typeof registroSchema>;
 
+export const ingresoSchema = z.object({
+  tipoDocumento: z.enum(["CC", "TI", "CE", "PPT", "PA"]),
+  numeroDocumento: z.string().trim().min(5, "Ingrese su número de documento"),
+});
+export type IngresoInput = z.infer<typeof ingresoSchema>;
+
 const contacto = z.object({
   nombre: z.string().trim(),
   telefono: z.string().trim().refine((v) => v === "" || /^[0-9 +()-]{7,20}$/.test(v), "Teléfono no válido"),

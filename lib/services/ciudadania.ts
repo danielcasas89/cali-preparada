@@ -1,7 +1,7 @@
 /** Servicios del portal ciudadano */
 import { docs, repos } from "@/lib/repositories";
 import { uid } from "@/lib/utils";
-import type { RegistroInput, PlanInput, ReporteInput } from "@/lib/validations";
+import type { IngresoInput, RegistroInput, PlanInput, ReporteInput } from "@/lib/validations";
 import type { Ciudadano, KitChecklist, PlanFamiliar, Reporte } from "@/types";
 import { registrarEvento } from "./auditoria";
 import { coordenadasDemo } from "./geo";
@@ -17,6 +17,21 @@ export async function registrarCiudadano(input: RegistroInput) {
   await docs.sesion.set({ tipo: "ciudadano", ciudadanoId: ciudadano.id, usuarioId: (await docs.sesion.get())?.usuarioId ?? null });
   await registrarEvento("Registro", "Portal ciudadano", `Nuevo registro ciudadano: ${ciudadano.nombres} ${ciudadano.apellidos}`);
   return ciudadano;
+}
+
+/** Ingreso simulado con el documento. En producción lo reemplaza la autenticación real. */
+export async function ingresarCiudadano(input: IngresoInput) {
+  const ciudadanos = await repos.ciudadanos.list();
+  const c = ciudadanos.find((x) => x.tipoDocumento === input.tipoDocumento && x.numeroDocumento === input.numeroDocumento.trim());
+  if (!c) throw new Error("No encontramos una cuenta con ese documento. Verifique los datos o regístrese.");
+  const actual = await docs.sesion.get();
+  await docs.sesion.set({ tipo: "ciudadano", ciudadanoId: c.id, usuarioId: actual?.usuarioId ?? null });
+  return c;
+}
+
+export async function cerrarSesionCiudadano() {
+  const actual = await docs.sesion.get();
+  await docs.sesion.set({ tipo: "ciudadano", ciudadanoId: "", usuarioId: actual?.usuarioId ?? null });
 }
 
 export async function guardarPlan(ciudadanoId: string, input: PlanInput) {

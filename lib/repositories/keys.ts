@@ -40,4 +40,4 @@ export type CollectionKey = keyof typeof COLLECTIONS;
 export type DocumentKey = keyof typeof DOCUMENTS;
 
 /** Se incrementa cuando cambia la forma de los datos semilla */
-export const SEED_VERSION = "2026.12.2";
+export const SEED_VERSION = "2026.12.3";

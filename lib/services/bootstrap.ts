@@ -1,9 +1,10 @@
-import { seedData, configuracionSeed, DEMO_CIUDADANO_ID } from "@/lib/data/seed";
+import { seedData, configuracionSeed } from "@/lib/data/seed";
 import { DOCUMENTS, SEED_VERSION, STORAGE_PREFIX, docs, notifyAll, repos } from "@/lib/repositories";
 import { storage } from "@/lib/repositories/storage-adapter";
 import type { Sesion } from "@/types";
 
-export const SESION_INICIAL: Sesion = { tipo: "usuario", ciudadanoId: DEMO_CIUDADANO_ID, usuarioId: "u2" };
+// El portal arranca como visitante (sin cuenta ciudadana); el perfil de funcionario queda listo para el panel
+export const SESION_INICIAL: Sesion = { tipo: "usuario", ciudadanoId: "", usuarioId: "u2" };
 
 async function writeSeed() {
   await Promise.all(
@@ -38,7 +39,7 @@ export async function resetDemoData() {
   const usuarioExiste = seedData.usuarios.some((u) => u.id === sesion.usuarioId);
   await docs.sesion.set({
     ...sesion,
-    ciudadanoId: ciudadanoExiste ? sesion.ciudadanoId : DEMO_CIUDADANO_ID,
+    ciudadanoId: ciudadanoExiste ? sesion.ciudadanoId : "",
     usuarioId: usuarioExiste ? sesion.usuarioId : SESION_INICIAL.usuarioId,
   });
   notifyAll();
