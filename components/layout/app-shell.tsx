@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ComponentType, type ReactNode } from "react";
 import { Bell, ExternalLink, Menu, X } from "lucide-react";
-import { AlcaldiaLogo, DemoBadge, LogoMark } from "./logo";
+import { AlcaldiaLogo, LogoMark } from "./logo";
 import { ProfileSwitcher } from "./profile-switcher";
 import { useConfiguracion } from "@/lib/hooks/use-data";
 import { cn } from "@/lib/utils";
@@ -102,7 +102,6 @@ export function AppShell({ area, entidad, nav, links, alerta, children }: AppShe
             {l.label} <ExternalLink className="size-4" />
           </Link>
         ))}
-        <p className="px-1 text-[11px] leading-snug text-ink-faint">Entorno de demostración con datos ficticios.</p>
       </div>
     </div>
   );
@@ -126,7 +125,6 @@ export function AppShell({ area, entidad, nav, links, alerta, children }: AppShe
             <span className="hidden h-8 w-px bg-line sm:block" aria-hidden />
             <span className="hidden text-sm font-extrabold text-brand sm:block">{area}</span>
           </Link>
-          <DemoBadge className="hidden md:inline-flex" />
           <div className="ml-auto flex items-center gap-2">
             {alerta && (
               <Link

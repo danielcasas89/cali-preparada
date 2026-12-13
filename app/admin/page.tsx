@@ -47,7 +47,7 @@ export default function DashboardPage() {
     <div>
       <PageHeader
         title="Dashboard del programa"
-        description={`Hola, ${usuario?.nombre.split(" ")[0] ?? ""}. Indicadores calculados con los datos de demostración; se actualizan al crear o editar registros.`}
+        description={`Hola, ${usuario?.nombre.split(" ")[0] ?? ""}. Indicadores calculados con los registros de la plataforma; se actualizan al crear o editar registros.`}
       />
 
       {pendientes.length > 0 && (

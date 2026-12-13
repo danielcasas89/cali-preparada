@@ -38,7 +38,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       <div className="grid min-h-dvh place-items-center bg-fog">
         <div className="flex flex-col items-center gap-4 text-center">
           <Logo className="h-10" />
-          <p className="text-sm text-ink-muted">{error ?? "Preparando el entorno de demostración…"}</p>
+          <p className="text-sm text-ink-muted">{error ?? "Cargando…"}</p>
         </div>
       </div>
     );

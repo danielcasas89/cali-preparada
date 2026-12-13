@@ -45,7 +45,7 @@ export function RegistroForm({ onRegistrado }: { onRegistrado: (c: Ciudadano) =>
               {TIPOS_DOCUMENTO.map((t) => <option key={t.id} value={t.id}>{t.nombre}</option>)}
             </Select>
           </Field>
-          <Field label="Número de documento" required error={errors.numeroDocumento?.message} hint="Use un número ficticio para la demostración." htmlFor="numeroDocumento">
+          <Field label="Número de documento" required error={errors.numeroDocumento?.message} htmlFor="numeroDocumento">
             <Input id="numeroDocumento" inputMode="numeric" aria-invalid={!!errors.numeroDocumento} {...register("numeroDocumento")} />
           </Field>
           <Field label="Teléfono" required error={errors.telefono?.message} htmlFor="telefono">
@@ -75,7 +75,7 @@ export function RegistroForm({ onRegistrado }: { onRegistrado: (c: Ciudadano) =>
             {errors.autorizaDatos && <p className="ml-[30px] mt-1 text-xs text-peligro">{errors.autorizaDatos.message}</p>}
           </div>
           <div>
-            <Checkbox {...register("aceptaTerminos")} label="Acepto los términos y condiciones de uso de la plataforma" description="Entiendo que es un entorno de demostración con datos ficticios." />
+            <Checkbox {...register("aceptaTerminos")} label="Acepto los términos y condiciones de uso de la plataforma" />
             {errors.aceptaTerminos && <p className="ml-[30px] mt-1 text-xs text-peligro">{errors.aceptaTerminos.message}</p>}
           </div>
         </Card>

@@ -90,7 +90,7 @@ export default function KitPage() {
           </Button>
         </Card>
         <p className="flex gap-2 px-1 text-xs text-ink-faint">
-          <Info className="size-3.5 shrink-0" /> Los recordatorios se muestran dentro de la plataforma. No se envían notificaciones reales en la demostración.
+          <Info className="size-3.5 shrink-0" /> Los recordatorios se muestran dentro de la plataforma.
         </p>
       </aside>
     </div>

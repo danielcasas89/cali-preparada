@@ -27,7 +27,7 @@ export default function AprendePage() {
   return (
     <div>
       <h1 className="text-2xl font-bold">Aprende a prepararte</h1>
-      <p className="mt-1 max-w-2xl text-sm text-ink-muted">Guías sencillas para antes, durante y después de un sismo. Contenido de demostración pendiente de validación por las entidades competentes.</p>
+      <p className="mt-1 max-w-2xl text-sm text-ink-muted">Guías sencillas para antes, durante y después de un sismo.</p>
 
       <div className="relative mt-6 max-w-md">
         <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-faint" />

@@ -62,7 +62,7 @@ export default function HogaresPage() {
     );
     if (ok) {
       registrarExportacion(`${filtrados.length} hogares`);
-      toast("exito", "CSV exportado", `${filtrados.length} registros ficticios.`);
+      toast("exito", "CSV exportado", `${filtrados.length} registros.`);
     } else toast("error", "No hay registros para exportar");
   };
 
@@ -80,7 +80,7 @@ export default function HogaresPage() {
     <div>
       <PageHeader
         title="Caracterización de hogares"
-        description={`${formatNumber(caracterizados)} de ${formatNumber(METAS.hogares)} encuestas caracterizadas (${pct(caracterizados, METAS.hogares)}% de la meta). Datos ficticios.`}
+        description={`${formatNumber(caracterizados)} de ${formatNumber(METAS.hogares)} encuestas caracterizadas (${pct(caracterizados, METAS.hogares)}% de la meta).`}
         actions={
           <>
             <Button variant="outline" onClick={exportar}><Download /> Exportar CSV</Button>

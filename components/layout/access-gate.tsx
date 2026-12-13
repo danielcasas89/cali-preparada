@@ -34,7 +34,7 @@ export function AccessGate({ mensaje }: { mensaje: string }) {
         <p className="mt-2 text-sm text-ink-muted">{mensaje}</p>
         <div className="mt-6 flex flex-col gap-2">
           {candidato && (
-            <Button onClick={continuar}>
+            <Button onClick={continuar} className="h-auto min-h-10 whitespace-normal py-2.5 text-center leading-snug">
               Continuar como {candidato.nombre} ({roles.find((r) => r.id === candidato.rolId)?.nombre})
             </Button>
           )}
@@ -42,7 +42,6 @@ export function AccessGate({ mensaje }: { mensaje: string }) {
             Ir al portal ciudadano
           </Link>
         </div>
-        <p className="mt-4 text-xs text-ink-faint">Simulación de permisos. En una versión productiva se requiere autenticación real.</p>
       </Card>
     </div>
   );
