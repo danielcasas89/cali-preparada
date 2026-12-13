@@ -4,11 +4,10 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
-  Backpack, Bell, BookOpen, ClipboardList, Home, ListChecks, LogIn, LogOut, Megaphone, MoreHorizontal, Phone, Plus,
+  Backpack, Bell, BookOpen, Briefcase, ChevronRight, ClipboardList, Home, ListChecks, LogIn, LogOut, Megaphone, MoreHorizontal, Phone, Plus,
   ShieldCheck, Siren, TriangleAlert, UserPlus, Users, X,
 } from "lucide-react";
 import { AlcaldiaLogo, Logo, LogoMark } from "@/components/layout/logo";
-import { ProfileSwitcher } from "@/components/layout/profile-switcher";
 import { RequiereCuenta } from "@/components/portal/requiere-cuenta";
 import { useCollection, useConfiguracion, useSesion } from "@/lib/hooks/use-data";
 import { cambiarSesion } from "@/lib/services/sistema";
@@ -140,6 +139,9 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
               <span className="block text-xl font-extrabold">Llamar 123</span>
             </span>
           </a>
+          <Link href="/ingreso-funcionarios" className="flex items-center gap-2.5 rounded-xl border-[1.5px] border-dashed border-line px-3 py-2.5 text-[13px] font-semibold text-ink-muted transition-colors hover:border-brand/40 hover:text-brand">
+            <Briefcase className="size-4" /> <span className="flex-1">Acceso funcionarios</span> <ChevronRight className="size-4" />
+          </Link>
         </div>
       </aside>
 
@@ -176,7 +178,6 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
                 </>
               )
             )}
-            <div className="hidden md:block"><ProfileSwitcher /></div>
           </div>
         </div>
       </header>
@@ -191,6 +192,7 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
           {LEGALES.map((l) => (
             <Link key={l.href} href={l.href} className="hover:text-ink hover:underline">{l.label}</Link>
           ))}
+          <Link href="/ingreso-funcionarios" className="inline-flex items-center gap-1.5 font-semibold text-brand hover:underline"><Briefcase className="size-3.5" /> Acceso funcionarios</Link>
         </div>
       </footer>
 
@@ -252,7 +254,9 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
                 </button>
               )}
             </div>
-            <div className="mt-4 md:hidden"><ProfileSwitcher align="left" /></div>
+            <Link href="/ingreso-funcionarios" className="mt-4 flex items-center gap-3 border-t border-line pt-4 text-sm font-semibold text-ink-muted">
+              <Briefcase className="size-5" /> <span className="flex-1">Acceso funcionarios</span> <ChevronRight className="size-4" />
+            </Link>
           </div>
         </div>
       )}

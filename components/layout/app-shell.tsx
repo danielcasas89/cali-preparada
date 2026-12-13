@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, type ComponentType, type ReactNode } from "react";
 import { Bell, ExternalLink, Menu, X } from "lucide-react";
 import { AlcaldiaLogo, LogoMark } from "./logo";
-import { ProfileSwitcher } from "./profile-switcher";
+import { CuentaFuncionario } from "./cuenta-funcionario";
 import { useConfiguracion } from "@/lib/hooks/use-data";
 import { cn } from "@/lib/utils";
 
@@ -139,7 +139,7 @@ export function AppShell({ area, entidad, nav, links, alerta, children }: AppShe
                 )}
               </Link>
             )}
-            <ProfileSwitcher />
+            <CuentaFuncionario />
           </div>
         </div>
       </header>
