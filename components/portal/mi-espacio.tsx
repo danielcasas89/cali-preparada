@@ -167,7 +167,7 @@ export function MiEspacio() {
         </Card>
 
 
-      <p className="text-xs text-ink-faint">Mensajes de demostración. Las alertas oficiales solo las emite la autoridad competente.</p>
+      <p className="text-xs text-ink-faint">Las alertas oficiales solo las emite la autoridad competente.</p>
     </div>
   );
 }

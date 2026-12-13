@@ -110,7 +110,6 @@ function Acta({ kit, onClose }: { kit: Kit; onClose: () => void }) {
             <p className="font-bold">{config?.nombrePlataforma}</p>
             <p className="text-xs text-ink-muted">{config?.entidadResponsable}</p>
           </div>
-          <p className="rounded bg-alerta-soft px-2 py-1 text-[11px] font-semibold text-alerta">DOCUMENTO DE DEMOSTRACIÓN</p>
         </div>
         <p>
           Se deja constancia de la entrega del kit de emergencia <strong>{kit.codigo}</strong> al hogar <strong>{h?.codigo}</strong>, representado por <strong>{kit.beneficiario}</strong>,
@@ -127,7 +126,7 @@ function Acta({ kit, onClose }: { kit: Kit; onClose: () => void }) {
           <div className="border-t border-ink/40 pt-2 text-center text-xs">Firma de quien recibe<br />{kit.beneficiario}</div>
           <div className="border-t border-ink/40 pt-2 text-center text-xs">Responsable de la entrega<br />{kit.responsable}</div>
         </div>
-        <p className="text-[11px] text-ink-faint">Acta generada automáticamente con datos ficticios. No tiene validez legal.</p>
+        <p className="text-[11px] text-ink-faint">Acta generada automáticamente por la plataforma CALI PREPARADA.</p>
       </div>
     </Modal>
   );

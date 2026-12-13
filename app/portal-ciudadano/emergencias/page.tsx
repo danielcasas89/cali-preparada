@@ -1,4 +1,4 @@
-import { Flame, HeartHandshake, Phone, ShieldPlus, Siren, Users } from "lucide-react";
+import { Flame, Phone, ShieldCheck, ShieldPlus, Siren, Users } from "lucide-react";
 import { Notice } from "@/components/ui/primitives";
 
 const LINEAS = [
@@ -6,7 +6,7 @@ const LINEAS = [
   { nombre: "Bomberos", numero: "119", detalle: "Incendios, rescates y materiales peligrosos.", icon: Flame },
   { nombre: "Cruz Roja", numero: "132", detalle: "Atención prehospitalaria y apoyo humanitario.", icon: ShieldPlus },
   { nombre: "Defensa Civil", numero: "144", detalle: "Apoyo en búsqueda, rescate y emergencias.", icon: Users },
-  { nombre: "Línea 106", numero: "106", detalle: "Escucha y orientación en salud mental.", icon: HeartHandshake },
+  { nombre: "Policía Nacional", numero: "112", detalle: "Seguridad, convivencia y apoyo en emergencias.", icon: ShieldCheck },
 ];
 
 export default function EmergenciasPage() {
@@ -43,7 +43,7 @@ export default function EmergenciasPage() {
         ))}
       </div>
 
-      <Notice className="mt-6">Verifique periódicamente los números vigentes en los canales oficiales del Distrito y de cada entidad. Este directorio es de demostración.</Notice>
+      <Notice className="mt-6">Verifique periódicamente los números vigentes en los canales oficiales del Distrito y de cada entidad.</Notice>
     </div>
   );
 }

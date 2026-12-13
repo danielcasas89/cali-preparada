@@ -86,7 +86,7 @@ export function HogarForm({ defaultValues, onSubmit, onCancel, submitLabel }: { 
         <Field label="Persona encuestada (jefe de hogar)" required error={errors.jefeHogar?.message} htmlFor="jefeHogar">
           <Input id="jefeHogar" aria-invalid={!!errors.jefeHogar} {...register("jefeHogar")} />
         </Field>
-        <Field label="Documento" required error={errors.documento?.message} hint="Dato ficticio" htmlFor="documento">
+        <Field label="Documento" required error={errors.documento?.message} htmlFor="documento">
           <Input id="documento" aria-invalid={!!errors.documento} {...register("documento")} />
         </Field>
         <Field label="Teléfono" error={errors.telefono?.message} htmlFor="telefono">

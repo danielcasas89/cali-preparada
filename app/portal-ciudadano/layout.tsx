@@ -7,7 +7,7 @@ import {
   Backpack, Bell, BookOpen, ClipboardList, Home, ListChecks, LogIn, LogOut, Megaphone, MoreHorizontal, Phone, Plus,
   ShieldCheck, Siren, TriangleAlert, UserPlus, Users, X,
 } from "lucide-react";
-import { AlcaldiaLogo, DemoBadge, Logo, LogoMark } from "@/components/layout/logo";
+import { AlcaldiaLogo, Logo, LogoMark } from "@/components/layout/logo";
 import { ProfileSwitcher } from "@/components/layout/profile-switcher";
 import { RequiereCuenta } from "@/components/portal/requiere-cuenta";
 import { useCollection, useConfiguracion, useSesion } from "@/lib/hooks/use-data";
@@ -151,7 +151,6 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
             <span className="hidden h-8 w-px bg-line min-[420px]:block" aria-hidden />
             <Logo name={config?.nombrePlataforma} className="hidden h-8 min-[420px]:inline-flex [&>span:last-child]:hidden sm:[&>span:last-child]:inline" />
           </Link>
-          <DemoBadge className="hidden xl:inline-flex" />
           <div className="ml-auto flex items-center gap-2">
             <a href="tel:123" className="inline-flex h-9 items-center gap-1.5 rounded-full bg-peligro px-3.5 text-[13px] font-bold text-white hover:bg-peligro/90 lg:hidden">
               <Phone className="size-3.5" /> 123
@@ -182,16 +181,12 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
         </div>
       </header>
 
-      <div className="border-b border-amber-200 bg-oro-soft xl:hidden">
-        <p className="mx-auto max-w-6xl px-4 py-1.5 text-center text-[11px] font-semibold tracking-wide text-alerta">ENTORNO DE DEMOSTRACIÓN · DATOS FICTICIOS</p>
-      </div>
-
       <main className="mx-auto max-w-6xl px-4 py-6 sm:py-8 lg:px-8">
         {bloqueada && privada ? <RequiereCuenta que={privada.que} /> : children}
       </main>
 
       <footer className="mx-auto hidden max-w-6xl flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-6 text-xs text-ink-muted md:flex lg:px-8">
-        <p className="max-w-md">Entorno de demostración con datos ficticios. Las alertas oficiales solo las emite la autoridad competente.</p>
+        <p className="max-w-md">Alcaldía de Santiago de Cali · Programa Cali Preparada. Las alertas oficiales solo las emite la autoridad competente.</p>
         <div className="flex gap-4">
           {LEGALES.map((l) => (
             <Link key={l.href} href={l.href} className="hover:text-ink hover:underline">{l.label}</Link>

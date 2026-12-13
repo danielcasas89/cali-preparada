@@ -16,7 +16,7 @@ const isBrowser = () => typeof window !== "undefined" && typeof window.localStor
 
 export class StorageQuotaError extends Error {
   constructor() {
-    super("El almacenamiento local del navegador está lleno. Use imágenes más livianas o restaure los datos de demostración.");
+    super("El almacenamiento local del navegador está lleno. Use imágenes más livianas o restaure los datos iniciales.");
   }
 }
 

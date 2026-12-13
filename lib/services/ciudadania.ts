@@ -9,7 +9,7 @@ import { coordenadasDemo } from "./geo";
 export async function registrarCiudadano(input: RegistroInput) {
   const ciudadanos = await repos.ciudadanos.list();
   if (ciudadanos.some((c) => c.numeroDocumento === input.numeroDocumento && c.tipoDocumento === input.tipoDocumento)) {
-    throw new Error("Ya existe un registro de demostración con ese documento.");
+    throw new Error("Ya existe una cuenta con ese documento. Ingrese con su documento.");
   }
   const ciudadano: Ciudadano = { id: uid("ci"), ...input, fechaRegistro: new Date().toISOString() };
   await repos.ciudadanos.create(ciudadano);

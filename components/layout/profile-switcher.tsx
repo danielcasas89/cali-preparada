@@ -55,14 +55,14 @@ export function ProfileSwitcher({ dark = false, align = "right" }: { dark?: bool
   const restaurar = async () => {
     setOpen(false);
     const ok = await confirm({
-      titulo: "Restaurar datos de demostración",
+      titulo: "Restaurar datos iniciales",
       mensaje: "Se eliminarán todos los cambios hechos en este navegador (registros, reportes, hogares, usuarios, configuración) y se cargarán de nuevo los datos iniciales.",
       confirmar: "Restaurar datos",
       peligro: true,
     });
     if (!ok) return;
     await resetDemoData();
-    toast("exito", "Datos restaurados", "Se cargaron nuevamente los datos iniciales de demostración.");
+    toast("exito", "Datos restaurados", "Se cargaron nuevamente los datos iniciales.");
   };
 
   const esCiudadano = sesion.tipo === "ciudadano";
@@ -104,7 +104,7 @@ export function ProfileSwitcher({ dark = false, align = "right" }: { dark?: bool
 
       {open && (
         <div role="menu" className={cn("absolute z-40 mt-2 w-[300px] animate-slide-up rounded-card border border-line bg-white p-2 shadow-pop", align === "right" ? "right-0" : "left-0")}>
-          <p className="px-2.5 pb-1.5 pt-1 text-xs text-ink-muted">Cambiar perfil de demostración</p>
+          <p className="px-2.5 pb-1.5 pt-1 text-xs text-ink-muted">Cambiar perfil</p>
           <Item active={esCiudadano && !ciudadano} title="Portal público, sin cuenta" subtitle="Visitante" onClick={() => elegirCiudadano("")} />
           {ciudadanoDemo && (
             <Item active={esCiudadano && !!ciudadano} title={`${ciudadanoDemo.nombres} ${ciudadanoDemo.apellidos}`} subtitle="Ciudadano registrado" onClick={() => elegirCiudadano(ciudadanoDemo.id)} />
@@ -122,10 +122,9 @@ export function ProfileSwitcher({ dark = false, align = "right" }: { dark?: bool
           )}
           <div className="mt-2 border-t border-line pt-2">
             <button onClick={restaurar} className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-ink-muted hover:bg-fog hover:text-ink">
-              <RotateCcw className="size-4" /> Restaurar datos de demostración
+              <RotateCcw className="size-4" /> Restaurar datos iniciales
             </button>
           </div>
-          <p className="px-2.5 pb-1 pt-1.5 text-[11px] leading-snug text-ink-faint">Simulación de perfiles sin autenticación real.</p>
         </div>
       )}
     </div>

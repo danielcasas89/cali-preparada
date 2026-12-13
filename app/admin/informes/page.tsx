@@ -67,13 +67,13 @@ export default function InformesPage() {
   const exportar = (i: (typeof informes)[number]) => {
     if (downloadCSV(`informe-${i.id}-demo`, i.rows() as Record<string, unknown>[])) {
       registrarExportacion(`el informe «${i.titulo}»`);
-      toast("exito", "Informe exportado", `${i.titulo} (CSV, datos ficticios).`);
+      toast("exito", "Informe exportado", `${i.titulo} (CSV).`);
     } else toast("error", "El informe no tiene registros");
   };
 
   return (
     <div>
-      <PageHeader title="Reportes e informes" description="Descargue informes en CSV (separador punto y coma, compatible con Excel). Todos los datos son ficticios." />
+      <PageHeader title="Reportes e informes" description="Descargue informes en CSV (separador punto y coma, compatible con Excel)." />
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {informes.map((i) => (
           <Card key={i.id} className="flex flex-col p-5">

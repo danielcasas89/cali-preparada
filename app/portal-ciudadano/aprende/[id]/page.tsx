@@ -24,7 +24,7 @@ export default function ContenidoDetalle() {
     );
 
   const descargar = () => {
-    const texto = `${c.titulo}\n${cat.categoria(c.categoriaId)}\n\n${c.descripcion}\n\n${c.cuerpo}\n\n— Contenido de demostración · CALI PREPARADA`;
+    const texto = `${c.titulo}\n${cat.categoria(c.categoriaId)}\n\n${c.descripcion}\n\n${c.cuerpo}\n\n— CALI PREPARADA · Alcaldía de Santiago de Cali`;
     const url = URL.createObjectURL(new Blob([texto], { type: "text/plain;charset=utf-8" }));
     const a = document.createElement("a");
     a.href = url;
@@ -63,7 +63,7 @@ export default function ContenidoDetalle() {
         )}
       </div>
 
-      <Notice className="mt-8">Contenido de demostración. Antes de su uso público debe ser validado por las entidades competentes en gestión del riesgo.</Notice>
+      <Notice className="mt-8">Ante una emergencia, siga siempre las indicaciones de las autoridades de gestión del riesgo y llame al 123.</Notice>
     </article>
   );
 }

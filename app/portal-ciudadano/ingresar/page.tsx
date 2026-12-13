@@ -6,7 +6,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { LogIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, Field, Input, Notice, Select } from "@/components/ui/primitives";
+import { Card, Field, Input, Select } from "@/components/ui/primitives";
 import { useFeedback } from "@/components/providers/feedback-provider";
 import { ingresoSchema, type IngresoInput } from "@/lib/validations";
 import { ingresarCiudadano } from "@/lib/services/ciudadania";
@@ -49,7 +49,6 @@ export default function IngresarPage() {
           </Field>
           <Button type="submit" size="lg" loading={isSubmitting} className="w-full">Ingresar</Button>
         </form>
-        <Notice tono="info" className="mt-4">Ingreso simulado para la demostración: basta con el documento. La versión final pedirá contraseña o un código enviado al celular.</Notice>
       </Card>
       <p className="mt-5 text-center text-sm text-ink-muted">
         ¿Todavía no tiene cuenta? <Link href="/portal-ciudadano/registro" className="font-semibold text-brand underline">Regístrese</Link>

@@ -367,7 +367,7 @@ export const contenidosSeed: Contenido[] = [
   contenido("ct05", "maleta", "Su maleta de emergencia", "Elementos básicos para las primeras horas después de una emergencia.",
     "Prepare un morral con agua, alimentos no perecederos, linterna, pito, botiquín, copias de documentos y medicamentos personales.\n\nRevise su contenido periódicamente y reemplace lo que esté vencido.", true, 35),
   contenido("ct06", "primeros-auxilios", "Primeros auxilios básicos", "Acciones iniciales mientras llega la ayuda especializada.",
-    "Verifique que el lugar sea seguro antes de ayudar.\n\nLlame a la línea 123 y siga las indicaciones del operador.\n\nEste contenido es una orientación general de demostración y no reemplaza un curso certificado de primeros auxilios.", false, 28),
+    "Verifique que el lugar sea seguro antes de ayudar.\n\nLlame a la línea 123 y siga las indicaciones del operador.\n\nEste contenido es una orientación general y no reemplaza un curso certificado de primeros auxilios.", false, 28),
   contenido("ct07", "cuidado-emocional", "Cuidado emocional después de un sismo", "Es normal sentir miedo o ansiedad. Hablarlo ayuda.",
     "Permítase expresar lo que siente y escuche a los demás, especialmente a niños y personas mayores.\n\nMantenga rutinas sencillas y busque apoyo profesional si el malestar persiste.", true, 21),
   contenido("ct08", "poblacion-prioritaria", "Protección de niños, personas mayores y con discapacidad", "Incluya en su plan las necesidades de cada integrante.",
@@ -432,7 +432,7 @@ export const auditoriaSeed: EventoAuditoria[] = [
 
 export const configuracionSeed: ConfiguracionGeneral = {
   nombrePlataforma: "CALI PREPARADA",
-  entidadResponsable: "Alcaldía de Santiago de Cali · Secretaría de Gestión del Riesgo (demostración)",
+  entidadResponsable: "Alcaldía de Santiago de Cali · Secretaría de Gestión del Riesgo",
   correoContacto: "contacto@demo.caliprepara.co",
   telefonoContacto: "(602) 555 0100",
   textoBienvenida: "Prepararnos hoy puede salvar vidas mañana",

@@ -15,9 +15,9 @@ export default function PrivacidadPage() {
   return (
     <article className="max-w-2xl">
       <h1 className="text-2xl font-bold">Tratamiento de datos personales</h1>
-      <p className="mt-2 text-ink-muted">Texto informativo de demostración sobre la protección de datos personales en CALI PREPARADA.</p>
+      <p className="mt-2 text-ink-muted">Cómo se protegen los datos personales de quienes usan CALI PREPARADA.</p>
       <Notice tono="alerta" className="mt-5">
-        Este es un entorno de demostración. No ingrese datos reales. La política definitiva debe ser elaborada y aprobada por la entidad responsable antes de operar con información de ciudadanos.
+        CORPOSINERGIA es la responsable del tratamiento de los datos personales recogidos en esta plataforma, conforme a la Ley 1581 de 2012 y el Decreto 1377 de 2013.
       </Notice>
       <div className="mt-8 space-y-7">
         {SECCIONES.map(([t, d]) => (

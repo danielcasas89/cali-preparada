@@ -67,19 +67,3 @@ export function BrandLockup({ inverted = false, name, compact = false }: { inver
     </span>
   );
 }
-
-export function DemoBadge({ className, dark = false }: { className?: string; dark?: boolean }) {
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10.5px] font-semibold tracking-wide",
-        dark ? "bg-white/10 text-amber-200 ring-1 ring-inset ring-white/15" : "bg-oro-soft text-alerta ring-1 ring-inset ring-amber-200",
-        className,
-      )}
-      title="Todos los datos son ficticios."
-    >
-      <span className="size-1.5 rounded-full bg-current" aria-hidden />
-      ENTORNO DE DEMOSTRACIÓN
-    </span>
-  );
-}

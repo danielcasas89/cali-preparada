@@ -146,4 +146,4 @@ export const AVISO_123 =
   "Si existe peligro inmediato para la vida o integridad de las personas, comuníquese directamente con la línea 123. Este formulario no reemplaza los servicios de emergencia.";
 
 export const AVISO_COMUNICADOS =
-  "Mensajes de demostración. Las alertas oficiales solo pueden ser emitidas por la autoridad competente.";
+  "Las alertas oficiales solo pueden ser emitidas por la autoridad competente.";
