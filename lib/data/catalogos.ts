@@ -58,6 +58,7 @@ export const tiposViviendaSeed: CatalogoItem[] = [
 ];
 
 export const categoriasContenidoSeed: CatalogoItem[] = [
+  item("conocer-riesgo", "Conocer el riesgo"),
   item("antes-durante-despues", "Antes, durante y después de un sismo"),
   item("protegerse", "Cómo protegerse durante un sismo"),
   item("riesgos-vivienda", "Riesgos en la vivienda"),
@@ -68,6 +69,8 @@ export const categoriasContenidoSeed: CatalogoItem[] = [
   item("poblacion-prioritaria", "Niños, personas mayores y con discapacidad"),
   item("organizacion-comunitaria", "Organización comunitaria"),
   item("lineas-emergencia", "Líneas de emergencia"),
+  item("despues-sismo", "Qué hacer después de un sismo"),
+  item("mitos", "Mitos y verdades"),
 ];
 
 export const estadosReporteSeed: CatalogoItem[] = [
