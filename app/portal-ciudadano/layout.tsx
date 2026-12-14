@@ -82,7 +82,7 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
       {/* Menú lateral (escritorio) */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-line bg-white px-4 py-5 lg:flex">
         <Link href={BASE} className="flex flex-col items-center gap-3 border-b border-line pb-5" aria-label="Ir al inicio del portal">
-          <AlcaldiaLogo className="h-20" />
+          <AlcaldiaLogo className="h-auto w-48" />
           <span className="flex w-full items-center gap-2.5 rounded-xl bg-brand-soft px-3 py-2">
             <LogoMark className="size-7" />
             <span className="leading-tight">
@@ -151,7 +151,7 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
       <header className="sticky top-0 z-20 border-b border-line bg-white/95 backdrop-blur lg:border-transparent lg:bg-fog/90">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:gap-3 lg:px-8">
           <Link href={BASE} className="flex items-center gap-2.5 lg:hidden" aria-label="Ir al inicio del portal">
-            <AlcaldiaLogo className="h-11" />
+            <AlcaldiaLogo className="h-14" />
             <span className="hidden h-8 w-px bg-line min-[420px]:block" aria-hidden />
             <Logo name={config?.nombrePlataforma} className="hidden h-8 min-[420px]:inline-flex [&>span:last-child]:hidden sm:[&>span:last-child]:inline" />
           </Link>

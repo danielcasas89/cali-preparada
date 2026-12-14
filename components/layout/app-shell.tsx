@@ -55,7 +55,7 @@ export function AppShell({ area, entidad, nav, links, alerta, children }: AppShe
           <X className="size-5" />
         </button>
         <Link href={root ?? "/"} aria-label="Ir al inicio" className="flex w-full flex-col items-center gap-3">
-          <AlcaldiaLogo className="h-20" />
+          <AlcaldiaLogo className="h-auto w-48" />
           <span className="flex w-full items-center gap-2.5 rounded-xl bg-brand-soft px-3 py-2">
             <LogoMark className="size-7" />
             <span className="min-w-0 leading-tight">
@@ -121,7 +121,7 @@ export function AppShell({ area, entidad, nav, links, alerta, children }: AppShe
             <Menu className="size-5" />
           </button>
           <Link href={root ?? "/"} className="flex items-center gap-2.5 lg:hidden" aria-label="Ir al inicio">
-            <AlcaldiaLogo className="h-11" />
+            <AlcaldiaLogo className="h-14" />
             <span className="hidden h-8 w-px bg-line sm:block" aria-hidden />
             <span className="hidden text-sm font-extrabold text-brand sm:block">{area}</span>
           </Link>
