@@ -44,3 +44,17 @@ export async function validarCiudadano(email: string, contrasena: string): Promi
     fechaRegistro: data.fecha_registro,
   };
 }
+
+/** Vigencia del enlace para restablecer la contraseña */
+export const VIGENCIA_ENLACE_MIN = 60;
+
+/** Hash SHA-256 en hexadecimal: en la base nunca queda el enlace tal cual */
+export async function hashToken(token: string) {
+  const bytes = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token)));
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+export function nuevoToken() {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  return Buffer.from(bytes).toString("base64url");
+}

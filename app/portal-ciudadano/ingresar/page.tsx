@@ -44,6 +44,9 @@ export default function IngresarPage() {
           <Field label="Contraseña" required error={errors.contrasena?.message} htmlFor="contrasena">
             <Input id="contrasena" type="password" autoComplete="current-password" aria-invalid={!!errors.contrasena} {...register("contrasena")} />
           </Field>
+          <div className="-mt-1 text-right">
+            <Link href="/portal-ciudadano/recuperar" className="text-sm font-semibold text-brand hover:underline">¿Olvidaste tu contraseña?</Link>
+          </div>
           <Button type="submit" size="lg" loading={isSubmitting} className="w-full">Ingresar</Button>
         </form>
       </Card>
