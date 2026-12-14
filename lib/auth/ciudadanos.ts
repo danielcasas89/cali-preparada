@@ -17,31 +17,41 @@ export async function validarCiudadano(email: string, contrasena: string): Promi
   const db = supabaseServidor();
   if (!db) return "sin-bd";
 
-  const { data, error } = await db
-    .from("ciudadanos")
-    .select("id, tipo_documento, numero_documento, nombres, apellidos, telefono, email, comuna, barrio, direccion, autoriza_datos, acepta_terminos, fecha_registro, clave_hash")
-    .eq("email", email)
-    .maybeSingle();
+  const { data, error } = await db.from("ciudadanos").select(`${COLUMNAS}, clave_hash`).eq("email", email).maybeSingle();
   if (error) throw error;
   if (!data?.clave_hash || !(await bcrypt.compare(contrasena, data.clave_hash))) return null;
+  return aCiudadano(data);
+}
 
-  // En la base se guardan comuna y barrio por nombre; la app trabaja con sus identificadores
-  const comuna = comunasSeed.find((c) => c.nombre === data.comuna);
-  const barrio = barriosSeed.find((b) => b.nombre === data.barrio && b.comunaId === comuna?.id);
+/** Datos del ciudadano por su id (para restaurar la sesión). null si no existe; "sin-bd" sin Supabase. */
+export async function buscarCiudadano(id: string): Promise<Ciudadano | null | "sin-bd"> {
+  const db = supabaseServidor();
+  if (!db) return "sin-bd";
+  const { data, error } = await db.from("ciudadanos").select(COLUMNAS).eq("id", id).maybeSingle();
+  if (error) throw error;
+  return data ? aCiudadano(data) : null;
+}
+
+const COLUMNAS = "id, tipo_documento, numero_documento, nombres, apellidos, telefono, email, comuna, barrio, direccion, autoriza_datos, acepta_terminos, fecha_registro";
+
+// En la base se guardan comuna y barrio por nombre; la app trabaja con sus identificadores
+function aCiudadano(d: Record<string, any>): Ciudadano {
+  const comuna = comunasSeed.find((c) => c.nombre === d.comuna);
+  const barrio = barriosSeed.find((b) => b.nombre === d.barrio && b.comunaId === comuna?.id);
   return {
-    id: data.id,
-    tipoDocumento: data.tipo_documento as TipoDocumento,
-    numeroDocumento: data.numero_documento,
-    nombres: data.nombres,
-    apellidos: data.apellidos,
-    telefono: data.telefono,
-    email: data.email,
+    id: d.id,
+    tipoDocumento: d.tipo_documento as TipoDocumento,
+    numeroDocumento: d.numero_documento,
+    nombres: d.nombres,
+    apellidos: d.apellidos,
+    telefono: d.telefono,
+    email: d.email,
     comunaId: comuna?.id ?? "",
     barrioId: barrio?.id ?? "",
-    direccion: data.direccion,
-    autorizaDatos: data.autoriza_datos,
-    aceptaTerminos: data.acepta_terminos,
-    fechaRegistro: data.fecha_registro,
+    direccion: d.direccion,
+    autorizaDatos: d.autoriza_datos,
+    aceptaTerminos: d.acepta_terminos,
+    fechaRegistro: d.fecha_registro,
   };
 }
 

@@ -12,7 +12,7 @@ import { CuentaCiudadano } from "@/components/portal/cuenta-ciudadano";
 import { RequiereCuenta } from "@/components/portal/requiere-cuenta";
 import { useCollection, useConfiguracion, useSesion } from "@/lib/hooks/use-data";
 import { cambiarSesion } from "@/lib/services/sistema";
-import { cerrarSesionCiudadano } from "@/lib/services/ciudadania";
+import { cerrarSesionCiudadano, sincronizarSesionCiudadano } from "@/lib/services/ciudadania";
 import { comunicadosRecientes } from "@/lib/services/portal-helpers";
 import { cn } from "@/lib/utils";
 
@@ -43,6 +43,10 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
     if (sesion && sesion.tipo !== "ciudadano") cambiarSesion({ ...sesion, tipo: "ciudadano" });
   }, [sesion]);
   useEffect(() => setMore(false), [pathname]);
+  // La sesión válida es la del servidor (cookie); el navegador se pone al día al abrir el portal
+  useEffect(() => {
+    sincronizarSesionCiudadano();
+  }, []);
 
   const conCuenta = !!ciudadano;
   const nuevos = comunicadosRecientes(comunicados, ciudadano?.comunaId).length;
