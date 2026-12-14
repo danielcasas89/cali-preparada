@@ -18,10 +18,12 @@ async function guardarEnBaseDeDatos(input: RegistroInput): Promise<{ id: string;
 export async function registrarCiudadano(input: RegistroInput) {
   const ciudadanos = await repos.ciudadanos.list();
   if (ciudadanos.some((c) => c.numeroDocumento === input.numeroDocumento && c.tipoDocumento === input.tipoDocumento)) {
-    throw new Error("Ya existe una cuenta con ese documento. Ingresa con tu documento.");
+    throw new Error("Ya existe una cuenta con ese documento. Inicia sesión con tu correo.");
   }
   const guardado = await guardarEnBaseDeDatos(input);
-  const ciudadano: Ciudadano = { id: guardado?.id ?? uid("ci"), ...input, fechaRegistro: guardado?.fechaRegistro ?? new Date().toISOString() };
+  // La contraseña solo viaja al servidor; nunca se guarda en el navegador
+  const { contrasena: _c, confirmarContrasena: _cc, ...datos } = input;
+  const ciudadano: Ciudadano = { id: guardado?.id ?? uid("ci"), ...datos, fechaRegistro: guardado?.fechaRegistro ?? new Date().toISOString() };
   await repos.ciudadanos.create(ciudadano);
   // El nuevo registro pasa a ser el perfil ciudadano activo de la demostración
   await docs.sesion.set({ tipo: "ciudadano", ciudadanoId: ciudadano.id, usuarioId: (await docs.sesion.get())?.usuarioId ?? null });
@@ -29,11 +31,22 @@ export async function registrarCiudadano(input: RegistroInput) {
   return ciudadano;
 }
 
-/** Ingreso simulado con el documento. En producción lo reemplaza la autenticación real. */
+/** Ingreso con correo y contraseña contra la base de datos. Sin base configurada (demo local), basta el correo. */
 export async function ingresarCiudadano(input: IngresoInput) {
-  const ciudadanos = await repos.ciudadanos.list();
-  const c = ciudadanos.find((x) => x.tipoDocumento === input.tipoDocumento && x.numeroDocumento === input.numeroDocumento.trim());
-  if (!c) throw new Error("No encontramos una cuenta con ese documento. Revisa los datos o regístrate.");
+  const r = await fetch("/api/ciudadanos/ingreso", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input) });
+  const d = await r.json().catch(() => ({}));
+  let c: Ciudadano | undefined;
+  if (r.status === 503) {
+    const email = input.email.trim().toLowerCase();
+    c = (await repos.ciudadanos.list()).find((x) => x.email.toLowerCase() === email);
+    if (!c) throw new Error("No encontramos una cuenta con ese correo. Revisa los datos o regístrate.");
+  } else if (!r.ok) {
+    throw new Error(d.error ?? "No pudimos iniciar sesión. Intenta de nuevo.");
+  } else {
+    c = d.ciudadano as Ciudadano;
+    // Deja una copia en este navegador para que el resto del portal la encuentre
+    await repos.ciudadanos.upsert(c);
+  }
   const actual = await docs.sesion.get();
   await docs.sesion.set({ tipo: "ciudadano", ciudadanoId: c.id, usuarioId: actual?.usuarioId ?? null });
   return c;

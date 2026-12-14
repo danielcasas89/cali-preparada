@@ -6,18 +6,17 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { LogIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, Field, Input, Select } from "@/components/ui/primitives";
+import { Card, Field, Input } from "@/components/ui/primitives";
 import { useFeedback } from "@/components/providers/feedback-provider";
 import { ingresoSchema, type IngresoInput } from "@/lib/validations";
 import { ingresarCiudadano } from "@/lib/services/ciudadania";
-import { TIPOS_DOCUMENTO } from "@/lib/data/constants";
 
 export default function IngresarPage() {
   const router = useRouter();
   const { toast } = useFeedback();
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<IngresoInput>({
     resolver: zodResolver(ingresoSchema),
-    defaultValues: { tipoDocumento: "CC", numeroDocumento: "" },
+    defaultValues: { email: "", contrasena: "" },
   });
 
   const onSubmit = async (data: IngresoInput) => {
@@ -39,13 +38,11 @@ export default function IngresarPage() {
       </div>
       <Card className="mt-6 rounded-2xl p-6">
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
-          <Field label="Tipo de documento" required htmlFor="tipoDocumento">
-            <Select id="tipoDocumento" {...register("tipoDocumento")}>
-              {TIPOS_DOCUMENTO.map((t) => <option key={t.id} value={t.id}>{t.nombre}</option>)}
-            </Select>
+          <Field label="Correo electrónico" required error={errors.email?.message} htmlFor="email">
+            <Input id="email" type="email" autoComplete="email" aria-invalid={!!errors.email} {...register("email")} />
           </Field>
-          <Field label="Número de documento" required error={errors.numeroDocumento?.message} htmlFor="numeroDocumento">
-            <Input id="numeroDocumento" inputMode="numeric" autoComplete="username" aria-invalid={!!errors.numeroDocumento} {...register("numeroDocumento")} />
+          <Field label="Contraseña" required error={errors.contrasena?.message} htmlFor="contrasena">
+            <Input id="contrasena" type="password" autoComplete="current-password" aria-invalid={!!errors.contrasena} {...register("contrasena")} />
           </Field>
           <Button type="submit" size="lg" loading={isSubmitting} className="w-full">Ingresar</Button>
         </form>

@@ -64,6 +64,19 @@ export function RegistroForm({ onRegistrado }: { onRegistrado: (c: Ciudadano) =>
           </Field>
         </Card>
 
+        <Card className="grid gap-4 p-5 sm:grid-cols-2 sm:p-6">
+          <div className="sm:col-span-2">
+            <h2 className="font-semibold">Tu contraseña</h2>
+            <p className="mt-0.5 text-sm text-ink-muted">Con tu correo y esta contraseña entras desde cualquier celular o computador.</p>
+          </div>
+          <Field label="Contraseña" required error={errors.contrasena?.message} hint="Mínimo 8 caracteres" htmlFor="contrasena">
+            <Input id="contrasena" type="password" autoComplete="new-password" aria-invalid={!!errors.contrasena} {...register("contrasena")} />
+          </Field>
+          <Field label="Confirma la contraseña" required error={errors.confirmarContrasena?.message} htmlFor="confirmarContrasena">
+            <Input id="confirmarContrasena" type="password" autoComplete="new-password" aria-invalid={!!errors.confirmarContrasena} {...register("confirmarContrasena")} />
+          </Field>
+        </Card>
+
         <Card className="space-y-4 p-5 sm:p-6">
           <h2 className="font-semibold">Autorizaciones</h2>
           <div>

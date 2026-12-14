@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { registroSchema } from "@/lib/validations";
 import { supabaseServidor } from "@/lib/supabase/servidor";
+import { cifrarContrasena } from "@/lib/auth/ciudadanos";
 import { barriosSeed, comunasSeed } from "@/lib/data/catalogos";
 
 export const runtime = "nodejs";
@@ -38,13 +39,15 @@ export async function POST(req: Request) {
       autoriza_datos: d.autorizaDatos,
       acepta_terminos: d.aceptaTerminos,
       version_politica: VERSION_POLITICA,
+      clave_hash: await cifrarContrasena(d.contrasena),
     })
     .select("id, fecha_registro")
     .single();
 
   if (error) {
     if (error.code === "23505") {
-      return NextResponse.json({ error: "Ya existe una cuenta con ese documento." }, { status: 409 });
+      const porCorreo = error.message.includes("email");
+      return NextResponse.json({ error: porCorreo ? "Ya existe una cuenta con ese correo. Inicia sesión." : "Ya existe una cuenta con ese documento. Inicia sesión." }, { status: 409 });
     }
     console.error("Registro de ciudadano:", error.message);
     return NextResponse.json({ error: "No pudimos guardar el registro. Intenta de nuevo." }, { status: 500 });

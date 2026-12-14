@@ -81,7 +81,7 @@ export default function IngresoFuncionariosPage() {
   return (
     <div className="grid min-h-dvh lg:grid-cols-[minmax(0,560px)_1fr]">
       <aside className="hidden flex-col bg-gradient-to-br from-brand to-brand-deep p-12 text-white lg:flex">
-        <span className="w-fit rounded-2xl bg-white px-5 py-4"><AlcaldiaLogo className="h-20" /></span>
+        <span className="w-fit rounded-2xl bg-white px-5 py-4"><AlcaldiaLogo className="h-28" /></span>
         <p className="mt-12 text-xs font-extrabold uppercase tracking-[0.12em] text-sky-200">Cali Preparada · Panel administrativo</p>
         <h1 className="mt-3 text-4xl font-extrabold leading-tight text-white">Ingreso de funcionarios</h1>
         <p className="mt-4 max-w-md text-[15px] leading-relaxed text-white/85">Uso exclusivo del equipo del programa y de la Secretaría de Gestión del Riesgo. Si es ciudadano, regrese al portal ciudadano.</p>
@@ -100,7 +100,7 @@ export default function IngresoFuncionariosPage() {
         </Link>
         <div className="flex flex-1 flex-col items-center justify-center py-8">
           <div className="mb-6 text-center lg:hidden">
-            <AlcaldiaLogo className="mx-auto h-16" />
+            <AlcaldiaLogo className="mx-auto h-24" />
             <p className="mt-4 text-[11px] font-extrabold uppercase tracking-[0.1em] text-ink-faint">Panel administrativo</p>
           </div>
           <Suspense><Formulario /></Suspense>

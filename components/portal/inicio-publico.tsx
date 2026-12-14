@@ -158,7 +158,7 @@ export function InicioPublico() {
           <h2 className="text-xl font-extrabold sm:text-2xl">Crea tu cuenta</h2>
           <p className="mt-2 text-[15px] leading-relaxed text-ink-muted">Es gratis y toma unos 3 minutos. Después podrás reportar emergencias y responder la encuesta del programa.</p>
           <ol className="mt-5 space-y-3">
-            {["Completa tus datos y tu barrio", "Autoriza el tratamiento de tus datos", "¡Listo! Entras de una a tu cuenta"].map((t, i) => (
+            {["Completa tus datos y crea tu contraseña", "Autoriza el tratamiento de tus datos", "¡Listo! Entras de una a tu cuenta"].map((t, i) => (
               <li key={t} className="flex items-center gap-3 text-sm font-semibold">
                 <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand text-white">{i + 1}</span> {t}
               </li>
