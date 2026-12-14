@@ -25,7 +25,18 @@ export default function MapaPage() {
 
   const points: MapPoint[] = [
     ...(verHogares ? h.map((x) => ({ id: x.id, lat: x.lat, lng: x.lng, tipo: "hogar" as const, titulo: `Hogar ${x.codigo}`, detalle: `${cat.barrio(x.barrioId)} · ${x.integrantes} integrantes` })) : []),
-    ...(verReportes ? r.map((x) => ({ id: x.id, lat: x.lat, lng: x.lng, tipo: "reporte" as const, titulo: `Reporte ${x.radicado}`, detalle: `${cat.tipoRiesgo(x.tipoRiesgoId)} · ${ESTADOS_REPORTE.find((e) => e.id === x.estado)?.nombre}` })) : []),
+    ...(verReportes
+      ? r.map((x) => ({
+          id: x.id,
+          lat: x.lat,
+          lng: x.lng,
+          tipo: "reporte" as const,
+          titulo: `Reporte ${x.radicado}`,
+          detalle: `${cat.tipoRiesgo(x.tipoRiesgoId)} · ${ESTADOS_REPORTE.find((e) => e.id === x.estado)?.nombre} · ${cat.barrio(x.barrioId)}`,
+          precisa: !!x.ubicacionPrecisa,
+          href: `/admin/reportes?id=${x.id}`,
+        }))
+      : []),
   ];
 
   const ranking = cat.comunas
@@ -43,7 +54,7 @@ export default function MapaPage() {
 
   return (
     <div>
-      <PageHeader title="Visor geográfico" description="Distribución de hogares caracterizados y reportes ciudadanos por comuna y barrio." />
+      <PageHeader title="Visor geográfico" description="Ubicación de los reportes ciudadanos y de los hogares caracterizados." />
       <Card>
         <div className="flex flex-col gap-3 border-b border-line p-4 lg:flex-row lg:items-center">
           <div className="flex flex-col gap-2 sm:flex-row">
@@ -76,7 +87,7 @@ export default function MapaPage() {
         </div>
       </Card>
       <Notice className="mt-4">
-        Ubicaciones aproximadas y ficticias generadas alrededor del centro de cada comuna. No representan domicilios reales. La arquitectura permite incorporar georreferenciación real (geocodificación de direcciones y capas oficiales de comunas y barrios) en una fase posterior.
+        Los reportes con punto sólido tienen la ubicación que compartió el ciudadano desde su celular. Los de borde punteado no la compartieron y se muestran en el centro de su comuna. Haz clic en un punto para abrir el reporte.
       </Notice>
     </div>
   );

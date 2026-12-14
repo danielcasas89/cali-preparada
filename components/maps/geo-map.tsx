@@ -1,7 +1,7 @@
 "use client";
 
 import "leaflet/dist/leaflet.css";
-import { CircleMarker, MapContainer, TileLayer, Tooltip } from "react-leaflet";
+import { CircleMarker, MapContainer, Popup, TileLayer, Tooltip } from "react-leaflet";
 
 export interface MapPoint {
   id: string;
@@ -10,6 +10,10 @@ export interface MapPoint {
   tipo: "hogar" | "reporte";
   titulo: string;
   detalle: string;
+  /** false: ubicación aproximada (centro de la comuna) */
+  precisa?: boolean;
+  /** Enlace para abrir el registro */
+  href?: string;
 }
 
 export interface ConcentrationPoint {
@@ -24,7 +28,7 @@ const COLORS = { hogar: "#3366CC", reporte: "#DA291C" };
 
 /**
  * Mapa base con teselas públicas de CARTO/OpenStreetMap (sin API key).
- * Las ubicaciones son aproximaciones ficticias alrededor del centroide de cada comuna.
+ * Los puntos sin ubicación precisa se dibujan con borde punteado en el centro de su comuna.
  */
 export default function GeoMap({ points, concentration, showConcentration }: { points: MapPoint[]; concentration: ConcentrationPoint[]; showConcentration: boolean }) {
   const max = Math.max(1, ...concentration.map((c) => c.value));
@@ -50,13 +54,32 @@ export default function GeoMap({ points, concentration, showConcentration }: { p
           key={p.id}
           center={[p.lat, p.lng]}
           radius={p.tipo === "reporte" ? 7 : 5}
-          pathOptions={{ color: "#FFFFFF", weight: 2, fillColor: COLORS[p.tipo], fillOpacity: 0.95 }}
+          pathOptions={
+            p.precisa === false
+              ? { color: COLORS[p.tipo], weight: 2, dashArray: "3 3", fillColor: COLORS[p.tipo], fillOpacity: 0.35 }
+              : { color: "#FFFFFF", weight: 2, fillColor: COLORS[p.tipo], fillOpacity: 0.95 }
+          }
         >
           <Tooltip direction="top">
             <strong>{p.titulo}</strong>
             <br />
             {p.detalle}
+            {p.precisa !== undefined && (
+              <>
+                <br />
+                <em>{p.precisa ? "Ubicación del celular" : "Aproximada: centro de la comuna"}</em>
+              </>
+            )}
           </Tooltip>
+          {p.href && (
+            <Popup>
+              <strong>{p.titulo}</strong>
+              <br />
+              {p.detalle}
+              <br />
+              <a href={p.href}>Abrir reporte →</a>
+            </Popup>
+          )}
         </CircleMarker>
       ))}
     </MapContainer>

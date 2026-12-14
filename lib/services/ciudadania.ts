@@ -147,7 +147,7 @@ async function crearReporteLocal(input: ReporteInput, ciudadanoId?: string) {
   const reportes = await repos.reportes.list();
   const consecutivo = reportes.reduce((max, r) => Math.max(max, Number(r.radicado.split("-").pop()) || 0), 0) + 1;
   const ahora = new Date().toISOString();
-  const coords = await coordenadasDemo(input.comunaId);
+  const coords = input.lat !== undefined && input.lng !== undefined ? { lat: input.lat, lng: input.lng, ubicacionPrecisa: true } : await coordenadasDemo(input.comunaId);
   const reporte: Reporte = {
     id: uid("r"),
     radicado: `CP-${new Date().getFullYear()}-${String(consecutivo).padStart(6, "0")}`,

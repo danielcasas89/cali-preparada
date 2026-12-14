@@ -32,6 +32,7 @@ export function aReporte(r: Record<string, any>, fotoUrl?: string): Reporte {
       .map((h) => ({ id: h.id, fecha: h.fecha, autor: h.autor, de: h.estado_anterior, a: h.estado_nuevo, nota: h.nota ?? undefined })),
     lat: r.lat ?? comuna?.lat ?? 3.4372,
     lng: r.lng ?? comuna?.lng ?? -76.5225,
+    ubicacionPrecisa: !!r.ubicacion_precisa,
   };
 }
 
@@ -54,3 +55,7 @@ export function bytesFoto(dataUrl: string) {
 export function permisoReportes(rol: string) {
   return rolesSeed.find((r) => r.id === rol)?.permisos.reportes ?? "ninguno";
 }
+
+/** ¿El punto cae dentro de Santiago de Cali (zona urbana y rural)? */
+export const dentroDeCali = (lat?: number, lng?: number) =>
+  lat !== undefined && lng !== undefined && lat >= 3.25 && lat <= 3.62 && lng >= -76.75 && lng <= -76.42;
