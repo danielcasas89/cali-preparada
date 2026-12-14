@@ -10,13 +10,15 @@ export function uid(prefix = "") {
   return `${prefix}${Date.now().toString(36)}${rnd}`;
 }
 
-const dateFmt = new Intl.DateTimeFormat("es-CO", { day: "numeric", month: "short", year: "numeric" });
+const ZONA = "America/Bogota";
+const dateFmt = new Intl.DateTimeFormat("es-CO", { day: "numeric", month: "short", year: "numeric", timeZone: ZONA });
 const dateTimeFmt = new Intl.DateTimeFormat("es-CO", {
   day: "numeric",
   month: "short",
   year: "numeric",
   hour: "numeric",
   minute: "2-digit",
+  timeZone: ZONA,
 });
 const numFmt = new Intl.NumberFormat("es-CO");
 
@@ -42,9 +44,7 @@ export function pct(value: number, total: number) {
 }
 
 export function todayISO() {
-  const d = new Date();
-  const off = d.getTimezoneOffset();
-  return new Date(d.getTime() - off * 60000).toISOString().slice(0, 10);
+  return new Intl.DateTimeFormat("en-CA", { timeZone: ZONA }).format(new Date());
 }
 
 /** Generador pseudoaleatorio determinístico (mulberry32) para datos semilla estables */
