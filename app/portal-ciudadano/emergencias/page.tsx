@@ -13,7 +13,7 @@ export default function EmergenciasPage() {
   return (
     <div className="max-w-3xl">
       <h1 className="text-2xl font-bold">Directorio de emergencias</h1>
-      <p className="mt-1 text-sm text-ink-muted">Toque un número para llamar desde su celular.</p>
+      <p className="mt-1 text-sm text-ink-muted">Toca un número para llamar desde tu celular.</p>
 
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
         {LINEAS.map((l) => (
@@ -43,7 +43,7 @@ export default function EmergenciasPage() {
         ))}
       </div>
 
-      <Notice className="mt-6">Verifique periódicamente los números vigentes en los canales oficiales del Distrito y de cada entidad.</Notice>
+      <Notice className="mt-6">Verifica de vez en cuando los números vigentes en los canales oficiales del Distrito y de cada entidad.</Notice>
     </div>
   );
 }

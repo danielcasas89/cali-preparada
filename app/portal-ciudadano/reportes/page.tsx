@@ -67,10 +67,10 @@ function NuevoReporte({ onVerMis }: { onVerMis: () => void }) {
     return (
       <Card className="mx-auto max-w-lg p-8 text-center">
         <CheckCircle2 className="mx-auto size-12 text-guadua" />
-        <h2 className="mt-4 text-xl font-bold">Recibimos su reporte</h2>
+        <h2 className="mt-4 text-xl font-bold">Recibimos tu reporte</h2>
         <p className="mt-2 text-sm text-ink-muted">Número de radicado</p>
         <p className="tabular mt-1 text-2xl font-bold tracking-wide text-brand">{enviado.radicado}</p>
-        <p className="mt-4 text-sm text-ink-muted">El equipo del programa revisará la información. Puede consultar el estado en «Mis reportes». Este reporte no es una alerta oficial.</p>
+        <p className="mt-4 text-sm text-ink-muted">El equipo del programa revisará la información. Puedes consultar el estado en «Mis reportes». Este reporte no es una alerta oficial.</p>
         <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
           <Button onClick={onVerMis}>Ver mis reportes</Button>
           <Button variant="outline" onClick={() => setEnviado(null)}>Enviar otro reporte</Button>
@@ -97,7 +97,7 @@ function NuevoReporte({ onVerMis }: { onVerMis: () => void }) {
 
       {paso === 0 && (
         <fieldset>
-          <legend className="text-lg font-extrabold">¿Qué riesgo observa?</legend>
+          <legend className="text-lg font-extrabold">¿Qué riesgo ves?</legend>
           {errors.tipoRiesgoId && <p className="mt-1 text-sm font-medium text-peligro">{errors.tipoRiesgoId.message}</p>}
           <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
             {cat.tiposRiesgo.filter((t) => t.activo).map((t) => {
@@ -119,8 +119,8 @@ function NuevoReporte({ onVerMis }: { onVerMis: () => void }) {
 
       {paso === 1 && (
         <Card className="grid gap-4 rounded-2xl p-5 sm:grid-cols-2 sm:p-6">
-          <h2 className="text-lg font-extrabold sm:col-span-2">¿Dónde está y qué observa?</h2>
-          <Field label="Descripción" required error={errors.descripcion?.message} className="sm:col-span-2" hint="¿Qué observa? ¿Desde cuándo? ¿Hay personas expuestas?" htmlFor="descripcion">
+          <h2 className="text-lg font-extrabold sm:col-span-2">¿Dónde está y qué ves?</h2>
+          <Field label="Descripción" required error={errors.descripcion?.message} className="sm:col-span-2" hint="¿Qué ves? ¿Desde cuándo? ¿Hay personas en riesgo?" htmlFor="descripcion">
             <Textarea id="descripcion" aria-invalid={!!errors.descripcion} {...register("descripcion")} />
           </Field>
           <ComunaBarrioFields register={register} watch={watch} setValue={setValue} errors={errors} />
@@ -138,7 +138,7 @@ function NuevoReporte({ onVerMis }: { onVerMis: () => void }) {
 
       {paso === 2 && (
         <Card className="rounded-2xl p-5 sm:p-6">
-          <h2 className="text-lg font-extrabold">Revise y envíe su reporte</h2>
+          <h2 className="text-lg font-extrabold">Revisa y envía tu reporte</h2>
           <dl className="mt-4 divide-y divide-line text-sm">
             {[
               ["Tipo de riesgo", cat.tipoRiesgo(v.tipoRiesgoId)],
@@ -178,7 +178,7 @@ function MisReportes() {
   const [abierto, setAbierto] = useState<string | null>(null);
   const mis = reportes.filter((r) => r.ciudadanoId === ciudadano?.id);
 
-  if (!mis.length) return <Card><EmptyState icon={<FileWarning />} title="Aún no ha enviado reportes" description="Cuando envíe un reporte podrá consultar aquí su estado." /></Card>;
+  if (!mis.length) return <Card><EmptyState icon={<FileWarning />} title="Aún no has enviado reportes" description="Cuando envíes un reporte, aquí podrás ver en qué va." /></Card>;
 
   return (
     <div className="space-y-3">
@@ -244,7 +244,7 @@ function ReportesContent() {
   return (
     <div className="max-w-3xl">
       <h1 className="text-2xl font-extrabold">Reportar una emergencia</h1>
-      <p className="mt-1 text-sm text-ink-muted">Informe emergencias y situaciones de riesgo en su barrio para que el equipo del programa las revise.</p>
+      <p className="mt-1 text-sm text-ink-muted">Cuéntanos de emergencias y situaciones de riesgo en tu barrio para que el equipo del programa las revise.</p>
 
       <Notice tono="peligro" className="mt-5" title="¿Hay peligro inmediato?">
         {AVISO_123}{" "}

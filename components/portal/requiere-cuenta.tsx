@@ -8,8 +8,8 @@ export function RequiereCuenta({ que }: { que: string }) {
   return (
     <Card className="mx-auto max-w-lg rounded-3xl p-8 text-center">
       <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-brand-soft text-brand"><Lock className="size-7" /></span>
-      <h1 className="mt-4 text-xl font-extrabold">Necesita una cuenta para {que}</h1>
-      <p className="mt-2 text-sm text-ink-muted">Registrarse toma unos 3 minutos. Así el equipo del programa puede contactarle y usted puede seguir el estado de sus reportes.</p>
+      <h1 className="mt-4 text-xl font-extrabold">Necesitas una cuenta para {que}</h1>
+      <p className="mt-2 text-sm text-ink-muted">Registrarse toma unos 3 minutos. Así el equipo del programa puede contactarte y tú puedes seguir el estado de tus reportes.</p>
       <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
         <Link href="/portal-ciudadano/registro" className={buttonVariants({ variant: "secondary", size: "lg" })}>Crear mi cuenta</Link>
         <Link href="/portal-ciudadano/ingresar" className={buttonVariants({ variant: "outline", size: "lg" })}>Ya tengo cuenta</Link>

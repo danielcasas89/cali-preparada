@@ -1,29 +1,29 @@
 import { z } from "zod";
 
-const requerido = (campo: string) => `Ingrese ${campo}`;
+const requerido = (campo: string) => `Escribe ${campo}`;
 const telefono = z
   .string()
   .trim()
-  .regex(/^[0-9 +()-]{7,20}$/, "Ingrese un teléfono válido (solo números)");
+  .regex(/^[0-9 +()-]{7,20}$/, "Teléfono no válido (solo números)");
 
 export const registroSchema = z.object({
-  nombres: z.string().trim().min(2, requerido("sus nombres")),
-  apellidos: z.string().trim().min(2, requerido("sus apellidos")),
+  nombres: z.string().trim().min(2, requerido("tus nombres")),
+  apellidos: z.string().trim().min(2, requerido("tus apellidos")),
   tipoDocumento: z.enum(["CC", "TI", "CE", "PPT", "PA"]),
   numeroDocumento: z.string().trim().regex(/^[0-9A-Za-z]{5,15}$/, "Use entre 5 y 15 caracteres, sin puntos"),
   telefono,
-  email: z.string().trim().email("Ingrese un correo electrónico válido"),
-  comunaId: z.string().min(1, "Seleccione la comuna"),
-  barrioId: z.string().min(1, "Seleccione el barrio"),
+  email: z.string().trim().email("Escribe un correo electrónico válido"),
+  comunaId: z.string().min(1, "Elige tu comuna"),
+  barrioId: z.string().min(1, "Elige tu barrio"),
   direccion: z.string().trim().min(5, requerido("la dirección")),
-  autorizaDatos: z.literal(true, { errorMap: () => ({ message: "Debe autorizar el tratamiento de datos para continuar" }) }),
-  aceptaTerminos: z.literal(true, { errorMap: () => ({ message: "Debe aceptar los términos y condiciones" }) }),
+  autorizaDatos: z.literal(true, { errorMap: () => ({ message: "Para continuar, autoriza el tratamiento de tus datos" }) }),
+  aceptaTerminos: z.literal(true, { errorMap: () => ({ message: "Acepta los términos y condiciones para continuar" }) }),
 });
 export type RegistroInput = z.infer<typeof registroSchema>;
 
 export const ingresoSchema = z.object({
   tipoDocumento: z.enum(["CC", "TI", "CE", "PPT", "PA"]),
-  numeroDocumento: z.string().trim().min(5, "Ingrese su número de documento"),
+  numeroDocumento: z.string().trim().min(5, "Escribe tu número de documento"),
 });
 export type IngresoInput = z.infer<typeof ingresoSchema>;
 
@@ -47,12 +47,12 @@ export const planSchema = z.object({
 export type PlanInput = z.infer<typeof planSchema>;
 
 export const reporteSchema = z.object({
-  tipoRiesgoId: z.string().min(1, "Seleccione el tipo de riesgo"),
-  descripcion: z.string().trim().min(15, "Describa la situación con al menos 15 caracteres").max(800),
-  comunaId: z.string().min(1, "Seleccione la comuna"),
-  barrioId: z.string().min(1, "Seleccione el barrio"),
-  direccion: z.string().trim().min(5, "Indique la dirección o un punto de referencia"),
-  fecha: z.string().min(1, "Indique la fecha"),
+  tipoRiesgoId: z.string().min(1, "Elige el tipo de riesgo"),
+  descripcion: z.string().trim().min(15, "Cuéntanos un poco más (mínimo 15 caracteres)").max(800),
+  comunaId: z.string().min(1, "Elige la comuna"),
+  barrioId: z.string().min(1, "Elige el barrio"),
+  direccion: z.string().trim().min(5, "Escribe la dirección o un punto de referencia"),
+  fecha: z.string().min(1, "Indica la fecha"),
   foto: z.string().optional(),
 });
 export type ReporteInput = z.infer<typeof reporteSchema>;

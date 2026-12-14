@@ -21,7 +21,7 @@ export async function POST(req: Request) {
   // Se guardan los nombres tal como se muestran (p. ej. "Comuna 11", "La Independencia")
   const comuna = comunasSeed.find((c) => c.id === d.comunaId);
   const barrio = barriosSeed.find((b) => b.id === d.barrioId && b.comunaId === d.comunaId);
-  if (!comuna || !barrio) return NextResponse.json({ error: "Seleccione una comuna y un barrio válidos." }, { status: 400 });
+  if (!comuna || !barrio) return NextResponse.json({ error: "Selecciona una comuna y un barrio válidos." }, { status: 400 });
 
   const { data, error } = await db
     .from("ciudadanos")
@@ -47,7 +47,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Ya existe una cuenta con ese documento." }, { status: 409 });
     }
     console.error("Registro de ciudadano:", error.message);
-    return NextResponse.json({ error: "No fue posible guardar el registro. Intente de nuevo." }, { status: 500 });
+    return NextResponse.json({ error: "No pudimos guardar el registro. Intenta de nuevo." }, { status: 500 });
   }
 
   return NextResponse.json({ id: data.id, fechaRegistro: data.fecha_registro }, { status: 201 });
