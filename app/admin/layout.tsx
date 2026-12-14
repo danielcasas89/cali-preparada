@@ -1,9 +1,11 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { BarChart3, Boxes, ClipboardList, FileText, GraduationCap, Home, LayoutDashboard, Map, Megaphone, MessageSquareWarning } from "lucide-react";
 import { AppShell, type NavItem } from "@/components/layout/app-shell";
-import { AccessGate, ModuleGate } from "@/components/layout/access-gate";
+import { ModuleGate } from "@/components/layout/access-gate";
+import { activarFuncionario } from "@/lib/services/sistema";
 import { useCollection, useSesion } from "@/lib/hooks/use-data";
 import type { ModuloKey } from "@/types";
 
@@ -21,7 +23,23 @@ const NAV: (NavItem & { modulo: ModuloKey })[] = [
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const { cargando, esUsuario, puedeVer } = useSesion();
+  const [listo, setListo] = useState(false);
+
+  // El servidor ya validó la cookie (middleware); aquí se carga la cuenta en la app
+  useEffect(() => {
+    let vivo = true;
+    fetch("/api/funcionarios/sesion", { cache: "no-store" })
+      .then(async (r) => {
+        if (!r.ok) throw new Error();
+        await activarFuncionario(await r.json());
+        if (vivo) setListo(true);
+      })
+      .catch(() => router.replace(`/ingreso-funcionarios?volver=${encodeURIComponent(pathname)}`));
+    return () => { vivo = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const { data: reportes } = useCollection("reportes");
   const pendientes = reportes.filter((r) => r.estado === "recibido").length;
 
@@ -37,9 +55,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       links={links}
       alerta={esUsuario && puedeVer("reportes") ? { href: "/admin/reportes", total: pendientes, label: "Reportes sin revisar" } : undefined}
     >
-      {cargando ? null : !esUsuario ? (
-        <AccessGate mensaje="El panel administrativo es para funcionarios del programa. Está navegando con el perfil ciudadano." />
-      ) : (
+      {cargando || !listo || !esUsuario ? null : (
         <ModuleGate permitido={!actual || puedeVer(actual.modulo)}>{children}</ModuleGate>
       )}
     </AppShell>
