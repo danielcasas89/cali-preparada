@@ -4,7 +4,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { BrickWall, Building2, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, Droplets, FileWarning, Phone, UtilityPole } from "lucide-react";
+import { BrickWall, Building2, Check, CheckCircle2, ChevronDown, Copy, ChevronLeft, ChevronRight, CircleHelp, Droplets, FileWarning, Phone, UtilityPole } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, EmptyState, Field, Input, Notice, Textarea } from "@/components/ui/primitives";
 import { ComunaBarrioFields, ImageInput } from "@/components/forms/fields";
@@ -55,6 +55,7 @@ function NuevoReporte({ onVerMis }: { onVerMis: () => void }) {
     try {
       const r = await crearReporte(data, ciudadano?.id);
       setEnviado(r);
+      toast("exito", "Reporte enviado", `Tu número de radicado es ${r.radicado}.`);
       reset();
       setPaso(0);
       subir();
@@ -69,7 +70,11 @@ function NuevoReporte({ onVerMis }: { onVerMis: () => void }) {
         <CheckCircle2 className="mx-auto size-12 text-guadua" />
         <h2 className="mt-4 text-xl font-bold">Recibimos tu reporte</h2>
         <p className="mt-2 text-sm text-ink-muted">Número de radicado</p>
-        <p className="tabular mt-1 text-2xl font-bold tracking-wide text-brand">{enviado.radicado}</p>
+        <div className="mt-2 flex items-center justify-center gap-2">
+          <p className="tabular text-2xl font-bold tracking-wide text-brand">{enviado.radicado}</p>
+          <CopiarRadicado radicado={enviado.radicado} />
+        </div>
+        <p className="mt-1 text-xs text-ink-muted">Guárdalo: con él puedes hacer seguimiento a tu reporte.</p>
         <p className="mt-4 text-sm text-ink-muted">El equipo del programa revisará la información. Puedes consultar el estado en «Mis reportes». Este reporte no es una alerta oficial.</p>
         <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
           <Button onClick={onVerMis}>Ver mis reportes</Button>
@@ -168,6 +173,34 @@ function NuevoReporte({ onVerMis }: { onVerMis: () => void }) {
         )}
       </div>
     </form>
+  );
+}
+
+/** Copia el radicado al portapapeles (o abre el menú para compartir en el celular si no se puede copiar) */
+function CopiarRadicado({ radicado }: { radicado: string }) {
+  const { toast } = useFeedback();
+  const [copiado, setCopiado] = useState(false);
+  const copiar = async () => {
+    try {
+      await navigator.clipboard.writeText(radicado);
+      setCopiado(true);
+      toast("exito", "Radicado copiado", "Pégalo donde quieras guardarlo.");
+      setTimeout(() => setCopiado(false), 2500);
+    } catch {
+      if (navigator.share) navigator.share({ text: `Mi reporte en Cali Preparada: ${radicado}` }).catch(() => null);
+      else toast("error", "No se pudo copiar", "Selecciona el número y cópialo manualmente.");
+    }
+  };
+  return (
+    <button
+      type="button"
+      onClick={copiar}
+      className="grid size-10 place-items-center rounded-xl border border-line bg-white text-ink-muted hover:bg-fog hover:text-brand"
+      aria-label={copiado ? "Radicado copiado" : "Copiar radicado"}
+      title={copiado ? "Copiado" : "Copiar"}
+    >
+      {copiado ? <Check className="size-5 text-guadua" /> : <Copy className="size-5" />}
+    </button>
   );
 }
 
