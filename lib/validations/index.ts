@@ -34,6 +34,14 @@ export const ingresoSchema = z.object({
 });
 export type IngresoInput = z.infer<typeof ingresoSchema>;
 
+export const recuperarSchema = z.object({ email: z.string().trim().email("Escribe un correo electrónico válido") });
+export type RecuperarInput = z.infer<typeof recuperarSchema>;
+
+export const restablecerSchema = z
+  .object({ contrasena, confirmarContrasena: z.string() })
+  .refine((v) => v.contrasena === v.confirmarContrasena, { path: ["confirmarContrasena"], message: "Las contraseñas no coinciden" });
+export type RestablecerInput = z.infer<typeof restablecerSchema>;
+
 const contacto = z.object({
   nombre: z.string().trim(),
   telefono: z.string().trim().refine((v) => v === "" || /^[0-9 +()-]{7,20}$/.test(v), "Teléfono no válido"),
