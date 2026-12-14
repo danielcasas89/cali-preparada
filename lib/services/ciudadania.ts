@@ -6,12 +6,22 @@ import type { Ciudadano, KitChecklist, PlanFamiliar, Reporte } from "@/types";
 import { registrarEvento } from "./auditoria";
 import { coordenadasDemo } from "./geo";
 
+/** Guarda el registro en la base de datos (Supabase). Si no está configurada, devuelve null. */
+async function guardarEnBaseDeDatos(input: RegistroInput): Promise<{ id: string; fechaRegistro: string } | null> {
+  const r = await fetch("/api/ciudadanos/registro", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input) });
+  if (r.status === 503) return null;
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error ?? "No fue posible completar el registro.");
+  return d;
+}
+
 export async function registrarCiudadano(input: RegistroInput) {
   const ciudadanos = await repos.ciudadanos.list();
   if (ciudadanos.some((c) => c.numeroDocumento === input.numeroDocumento && c.tipoDocumento === input.tipoDocumento)) {
     throw new Error("Ya existe una cuenta con ese documento. Ingrese con su documento.");
   }
-  const ciudadano: Ciudadano = { id: uid("ci"), ...input, fechaRegistro: new Date().toISOString() };
+  const guardado = await guardarEnBaseDeDatos(input);
+  const ciudadano: Ciudadano = { id: guardado?.id ?? uid("ci"), ...input, fechaRegistro: guardado?.fechaRegistro ?? new Date().toISOString() };
   await repos.ciudadanos.create(ciudadano);
   // El nuevo registro pasa a ser el perfil ciudadano activo de la demostración
   await docs.sesion.set({ tipo: "ciudadano", ciudadanoId: ciudadano.id, usuarioId: (await docs.sesion.get())?.usuarioId ?? null });
