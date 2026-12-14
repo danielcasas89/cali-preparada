@@ -8,7 +8,7 @@ import {
   ShieldCheck, Siren, TriangleAlert, UserPlus, Users, X,
 } from "lucide-react";
 import { AlcaldiaLogo, Logo, LogoMark } from "@/components/layout/logo";
-import { ProfileSwitcher } from "@/components/layout/profile-switcher";
+import { CuentaCiudadano } from "@/components/portal/cuenta-ciudadano";
 import { RequiereCuenta } from "@/components/portal/requiere-cuenta";
 import { useCollection, useConfiguracion, useSesion } from "@/lib/hooks/use-data";
 import { cambiarSesion } from "@/lib/services/sistema";
@@ -180,7 +180,7 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
                 </>
               )
             )}
-            <div className="hidden md:block"><ProfileSwitcher /></div>
+            {conCuenta && <CuentaCiudadano />}
           </div>
         </div>
       </header>
@@ -261,7 +261,6 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
             <Link href="/admin" className="mt-4 flex items-center gap-3 border-t border-line pt-4 text-sm font-semibold text-ink-muted">
               <Briefcase className="size-5" /> <span className="flex-1">Acceso funcionarios</span> <ChevronRight className="size-4" />
             </Link>
-            <div className="mt-4 md:hidden"><ProfileSwitcher align="left" /></div>
           </div>
         </div>
       )}
