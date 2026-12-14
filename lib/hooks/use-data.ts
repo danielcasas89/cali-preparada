@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { docs, repos, subscribe, type RepoEntity, type RepoKey } from "@/lib/repositories";
+import { rolesSeed } from "@/lib/data/catalogos";
 import type { ConfiguracionGeneral, ModuloKey, NivelPermiso, Sesion } from "@/types";
 
 // Caché en memoria para evitar parpadeos al navegar entre páginas
@@ -53,11 +54,11 @@ export const useConfiguracion = () => useDocument<ConfiguracionGeneral>("configu
 export function useSesion() {
   const sesion = useDocument<Sesion>("sesion");
   const { data: usuarios } = useCollection("usuarios");
-  const { data: roles } = useCollection("roles");
   const { data: ciudadanos } = useCollection("ciudadanos");
 
   const usuario = usuarios.find((u) => u.id === sesion?.usuarioId);
-  const rol = roles.find((r) => r.id === usuario?.rolId);
+  // Los mismos permisos que aplica el servidor
+  const rol = rolesSeed.find((r) => r.id === usuario?.rolId);
   const ciudadano = ciudadanos.find((c) => c.id === sesion?.ciudadanoId);
   const esUsuario = sesion?.tipo === "usuario" && !!usuario?.activo;
 
