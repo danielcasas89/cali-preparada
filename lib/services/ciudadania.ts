@@ -111,7 +111,27 @@ export async function actualizarChecklist(ciudadanoId: string, items: Record<str
   return checklist;
 }
 
+/** Envía el reporte al servidor. Sin base de datos (demo local) se guarda en el navegador. */
 export async function crearReporte(input: ReporteInput, ciudadanoId?: string) {
+  const r = await fetch("/api/ciudadanos/reportes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input) });
+  if (r.status !== 503) {
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error ?? "No pudimos enviar el reporte. Intenta de nuevo.");
+    await repos.reportes.upsert(d.reporte as Reporte);
+    return d.reporte as Reporte;
+  }
+  return crearReporteLocal(input, ciudadanoId);
+}
+
+/** Trae del servidor los reportes del ciudadano y los deja en el navegador para mostrarlos */
+export async function sincronizarMisReportes() {
+  const r = await fetch("/api/ciudadanos/reportes", { cache: "no-store" }).catch(() => null);
+  if (!r?.ok) return;
+  const { reportes } = (await r.json()) as { reportes: Reporte[] };
+  await Promise.all(reportes.map((x) => repos.reportes.upsert(x)));
+}
+
+async function crearReporteLocal(input: ReporteInput, ciudadanoId?: string) {
   const reportes = await repos.reportes.list();
   const consecutivo = reportes.reduce((max, r) => Math.max(max, Number(r.radicado.split("-").pop()) || 0), 0) + 1;
   const ahora = new Date().toISOString();
