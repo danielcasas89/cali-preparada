@@ -11,7 +11,7 @@ import { ComunaBarrioFields, ImageInput } from "@/components/forms/fields";
 import { EstadoReporteBadge } from "@/components/shared/status";
 import { useFeedback } from "@/components/providers/feedback-provider";
 import { useCatalogos, useCollection, useSesion } from "@/lib/hooks/use-data";
-import { crearReporte } from "@/lib/services/ciudadania";
+import { crearReporte, sincronizarMisReportes } from "@/lib/services/ciudadania";
 import { reporteSchema, type ReporteInput } from "@/lib/validations";
 import { AVISO_123, ESTADOS_REPORTE } from "@/lib/data/constants";
 import { cn, formatDate, formatDateTime, todayISO } from "@/lib/utils";
@@ -131,7 +131,7 @@ function NuevoReporte({ onVerMis }: { onVerMis: () => void }) {
             <Input id="fecha" type="date" max={todayISO()} {...register("fecha")} />
           </Field>
           <div className="sm:col-span-2">
-            <ImageInput value={foto} onChange={(f) => setValue("foto", f)} label="Fotografía (opcional)" />
+            <ImageInput value={foto} onChange={(f) => setValue("foto", f)} label="Fotografía (opcional)" hint="Una foto ayuda al equipo a entender el riesgo. Se reduce automáticamente." />
           </div>
         </Card>
       )}
@@ -176,7 +176,11 @@ function MisReportes() {
   const cat = useCatalogos();
   const { data: reportes } = useCollection("reportes");
   const [abierto, setAbierto] = useState<string | null>(null);
-  const mis = reportes.filter((r) => r.ciudadanoId === ciudadano?.id);
+  const mis = reportes.filter((r) => r.ciudadanoId === ciudadano?.id).sort((a, b) => b.radicado.localeCompare(a.radicado));
+  // Estados al día, según lo que registren los funcionarios
+  useEffect(() => {
+    if (ciudadano) sincronizarMisReportes();
+  }, [ciudadano]);
 
   if (!mis.length) return <Card><EmptyState icon={<FileWarning />} title="Aún no has enviado reportes" description="Cuando envíes un reporte, aquí podrás ver en qué va." /></Card>;
 
