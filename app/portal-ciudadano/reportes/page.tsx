@@ -8,6 +8,7 @@ import { BrickWall, Building2, Check, CheckCircle2, ChevronDown, Copy, ChevronLe
 import { Button } from "@/components/ui/button";
 import { Card, EmptyState, Field, Input, Notice, Textarea } from "@/components/ui/primitives";
 import { ComunaBarrioFields, ImageInput } from "@/components/forms/fields";
+import { UbicacionGPS, type PuntoGPS } from "@/components/portal/ubicacion-gps";
 import { EstadoReporteBadge } from "@/components/shared/status";
 import { useFeedback } from "@/components/providers/feedback-provider";
 import { useCatalogos, useCollection, useSesion } from "@/lib/hooks/use-data";
@@ -32,6 +33,8 @@ function NuevoReporte({ onVerMis }: { onVerMis: () => void }) {
     defaultValues: { tipoRiesgoId: "", comunaId: ciudadano?.comunaId ?? "", barrioId: ciudadano?.barrioId ?? "", fecha: todayISO(), descripcion: "", direccion: "" },
   });
   const foto = watch("foto");
+  const [gps, setGps] = useState<PuntoGPS>();
+  const lat = watch("lat");
   const tipoSel = watch("tipoRiesgoId");
 
   // Prellenar la ubicación con la del ciudadano cuando su perfil termine de cargar
@@ -57,6 +60,7 @@ function NuevoReporte({ onVerMis }: { onVerMis: () => void }) {
       setEnviado(r);
       toast("exito", "Reporte enviado", `Tu número de radicado es ${r.radicado}.`);
       reset();
+      setGps(undefined);
       setPaso(0);
       subir();
     } catch (e) {
@@ -132,6 +136,16 @@ function NuevoReporte({ onVerMis }: { onVerMis: () => void }) {
           <Field label="Dirección o ubicación" required error={errors.direccion?.message} htmlFor="direccion">
             <Input id="direccion" placeholder="Dirección o punto de referencia" aria-invalid={!!errors.direccion} {...register("direccion")} />
           </Field>
+          <div className="sm:col-span-2">
+            <UbicacionGPS
+              valor={gps}
+              onChange={(p) => {
+                setGps(p);
+                setValue("lat", p?.lat);
+                setValue("lng", p?.lng);
+              }}
+            />
+          </div>
           <Field label="Fecha del reporte" required error={errors.fecha?.message} htmlFor="fecha">
             <Input id="fecha" type="date" max={todayISO()} {...register("fecha")} />
           </Field>
@@ -148,7 +162,7 @@ function NuevoReporte({ onVerMis }: { onVerMis: () => void }) {
             {[
               ["Tipo de riesgo", cat.tipoRiesgo(v.tipoRiesgoId)],
               ["Descripción", v.descripcion],
-              ["Ubicación", `${v.direccion} · ${cat.barrio(v.barrioId)}, ${cat.comuna(v.comunaId)}`],
+              ["Ubicación", `${v.direccion} · ${cat.barrio(v.barrioId)}, ${cat.comuna(v.comunaId)}${lat !== undefined ? " · con ubicación del celular" : ""}`],
               ["Fecha", formatDate(v.fecha)],
             ].map(([k, val]) => (
               <div key={k} className="grid gap-1 py-3 sm:grid-cols-[160px_1fr]">

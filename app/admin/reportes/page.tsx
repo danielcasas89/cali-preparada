@@ -104,7 +104,18 @@ function DetalleReporte({ reporte, onClose }: { reporte: Reporte; onClose: () =>
             <p className="mt-3 flex items-start gap-1.5 text-sm text-ink-muted">
               <MapPin className="mt-0.5 size-4 shrink-0" /> {reporte.direccion}, {cat.barrio(reporte.barrioId)}, {cat.comuna(reporte.comunaId)}
             </p>
-            <p className="tabular mt-1 pl-[22px] text-xs text-ink-faint">Ubicación aproximada (centro de la comuna): {reporte.lat}, {reporte.lng}</p>
+            {reporte.ubicacionPrecisa ? (
+              <a
+                href={`https://www.openstreetmap.org/?mlat=${reporte.lat}&mlon=${reporte.lng}#map=18/${reporte.lat}/${reporte.lng}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-1 inline-block pl-[22px] text-xs font-semibold text-brand hover:underline"
+              >
+                Ubicación del celular · ver en el mapa ↗
+              </a>
+            ) : (
+              <p className="mt-1 pl-[22px] text-xs text-ink-faint">El ciudadano no compartió su ubicación; en el mapa aparece en el centro de la comuna.</p>
+            )}
           </div>
         </div>
 
@@ -234,6 +245,11 @@ export default function ReportesAdminPage() {
   const [tipo, setTipo] = useState("");
   const [estado, setEstado] = useState("");
   const [sel, setSel] = useState<string | null>(null);
+  // Abre el reporte que llega desde el mapa (?id=)
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("id");
+    if (id) setSel(id);
+  }, []);
 
   const filtrados = useMemo(
     () =>

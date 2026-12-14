@@ -4,7 +4,7 @@ import { reporteSchema } from "@/lib/validations";
 import { supabaseServidor } from "@/lib/supabase/servidor";
 import { COOKIE_CIUDADANO, secretoSesion, verificarSesionCiudadano } from "@/lib/auth/token";
 import { barriosSeed, comunasSeed } from "@/lib/data/catalogos";
-import { BUCKET_FOTOS, aReporte, bytesFoto, urlsFotos } from "@/lib/reportes-servidor";
+import { BUCKET_FOTOS, aReporte, bytesFoto, dentroDeCali, urlsFotos } from "@/lib/reportes-servidor";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -58,8 +58,8 @@ export async function POST(req: Request) {
       barrio: barrio.nombre,
       direccion: d.direccion,
       fecha_hecho: fecha,
-      lat: comuna.lat,
-      lng: comuna.lng,
+      // GPS del ciudadano si está dentro de Cali; si no, el centro de la comuna
+      ...(dentroDeCali(d.lat, d.lng) ? { lat: d.lat, lng: d.lng, ubicacion_precisa: true } : { lat: comuna.lat, lng: comuna.lng, ubicacion_precisa: false }),
     })
     .select("*")
     .single();

@@ -69,6 +69,9 @@ export const reporteSchema = z.object({
   direccion: z.string().trim().min(5, "Escribe la dirección o un punto de referencia"),
   fecha: z.string().min(1, "Indica la fecha"),
   foto: z.string().optional(),
+  /** Ubicación tomada con el GPS del celular (opcional) */
+  lat: z.number().min(-90).max(90).optional(),
+  lng: z.number().min(-180).max(180).optional(),
 });
 export type ReporteInput = z.infer<typeof reporteSchema>;
 

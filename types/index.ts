@@ -120,6 +120,8 @@ export interface Reporte extends Entity {
   historial: CambioEstado[];
   lat: number;
   lng: number;
+  /** true si la ubicación viene del GPS del ciudadano; false si es el centro de la comuna */
+  ubicacionPrecisa?: boolean;
 }
 
 /* ---------- Caracterización de hogares ---------- */
