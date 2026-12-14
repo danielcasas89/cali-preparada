@@ -52,7 +52,28 @@ export async function ingresarCiudadano(input: IngresoInput) {
   return c;
 }
 
+/**
+ * Pone de acuerdo la sesión del navegador con la del servidor:
+ * restaura la cuenta en un dispositivo nuevo y cierra las sesiones que el servidor ya no reconoce.
+ * Sin base de datos (demo local) no cambia nada.
+ */
+export async function sincronizarSesionCiudadano() {
+  const r = await fetch("/api/ciudadanos/sesion", { cache: "no-store" }).catch(() => null);
+  if (!r || (r.status !== 200 && r.status !== 401)) return;
+  const actual = await docs.sesion.get();
+  if (r.status === 401) {
+    if (actual?.ciudadanoId) await docs.sesion.set({ ...actual, ciudadanoId: "" });
+    return;
+  }
+  const { ciudadano } = (await r.json()) as { ciudadano: Ciudadano };
+  await repos.ciudadanos.upsert(ciudadano);
+  if (actual?.ciudadanoId !== ciudadano.id) {
+    await docs.sesion.set({ tipo: "ciudadano", ciudadanoId: ciudadano.id, usuarioId: actual?.usuarioId ?? null });
+  }
+}
+
 export async function cerrarSesionCiudadano() {
+  await fetch("/api/ciudadanos/salir", { method: "POST" }).catch(() => null);
   const actual = await docs.sesion.get();
   await docs.sesion.set({ tipo: "ciudadano", ciudadanoId: "", usuarioId: actual?.usuarioId ?? null });
 }

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { ingresoSchema } from "@/lib/validations";
 import { validarCiudadano } from "@/lib/auth/ciudadanos";
+import { cookieCiudadano, firmarSesionCiudadano, secretoSesion } from "@/lib/auth/token";
 
 export const runtime = "nodejs";
 
@@ -22,5 +23,9 @@ export async function POST(req: Request) {
     await espera(600); // frena los intentos repetidos
     return NextResponse.json({ error: "Correo o contraseña incorrectos." }, { status: 401 });
   }
-  return NextResponse.json({ ciudadano });
+  const secreto = secretoSesion();
+  if (!secreto) return NextResponse.json({ error: "El inicio de sesión no está configurado." }, { status: 503 });
+  const res = NextResponse.json({ ciudadano });
+  res.cookies.set(cookieCiudadano(await firmarSesionCiudadano(ciudadano.id, secreto)));
+  return res;
 }
