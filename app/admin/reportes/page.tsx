@@ -11,7 +11,7 @@ import { useFeedback } from "@/components/providers/feedback-provider";
 import { useCatalogos, useCollection, useSesion } from "@/lib/hooks/use-data";
 import { agregarObservacion, asignarResponsable, cambiarEstadoReporte, registrarExportacion } from "@/lib/services/gestion";
 import { ESTADOS_REPORTE, TRANSICIONES_REPORTE } from "@/lib/data/constants";
-import { cn, downloadCSV, formatDate, formatDateTime, normalize } from "@/lib/utils";
+import { cn, downloadCSV, fechaHoraColombia, formatDate, formatDateTime, normalize } from "@/lib/utils";
 import type { EstadoReporte, Reporte } from "@/types";
 
 /** Qué significa cada estado, en palabras simples */
@@ -259,7 +259,7 @@ export default function ReportesAdminPage() {
   ];
 
   const exportar = () => {
-    if (downloadCSV("reportes-ciudadanos", filtrados.map((r) => ({ radicado: r.radicado, tipo: cat.tipoRiesgo(r.tipoRiesgoId), comuna: cat.comuna(r.comunaId), barrio: cat.barrio(r.barrioId), direccion: r.direccion, fecha: r.fecha.slice(0, 10), estado: ESTADOS_REPORTE.find((e) => e.id === r.estado)?.nombre, responsable: r.responsable ?? "", descripcion: r.descripcion })))) {
+    if (downloadCSV("reportes-ciudadanos", filtrados.map((r) => ({ radicado: r.radicado, tipo: cat.tipoRiesgo(r.tipoRiesgoId), comuna: cat.comuna(r.comunaId), barrio: cat.barrio(r.barrioId), direccion: r.direccion, fecha_del_riesgo: fechaHoraColombia(r.fecha).slice(0, 10), recibido: fechaHoraColombia(r.historial[0]?.fecha), estado: ESTADOS_REPORTE.find((e) => e.id === r.estado)?.nombre, responsable: r.responsable ?? "", descripcion: r.descripcion })))) {
       registrarExportacion(`${filtrados.length} reportes ciudadanos`);
       toast("exito", "CSV exportado");
     }

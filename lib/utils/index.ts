@@ -43,6 +43,15 @@ export function pct(value: number, total: number) {
   return Math.min(100, Math.round((value / total) * 100));
 }
 
+/** Fecha y hora en Colombia para archivos (CSV): "2026-12-14 11:40" */
+export function fechaHoraColombia(iso?: string | null) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: ZONA, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(d).map((x) => [x.type, x.value]));
+  return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}`;
+}
+
 export function todayISO() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: ZONA }).format(new Date());
 }
