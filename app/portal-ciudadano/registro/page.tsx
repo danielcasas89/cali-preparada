@@ -12,8 +12,8 @@ export default function RegistroPage() {
     <div className="max-w-3xl">
       <h1 className="text-2xl font-extrabold">Crear mi cuenta</h1>
       <p className="mt-1 text-sm text-ink-muted">
-        Con su cuenta puede reportar una emergencia, responder la encuesta del programa y seguir el estado de sus reportes. ¿Ya tiene cuenta?{" "}
-        <Link href="/portal-ciudadano/ingresar" className="font-semibold text-brand underline">Ingrese aquí</Link>.
+        Con tu cuenta puedes reportar una emergencia, responder la encuesta del programa y seguir el estado de tus reportes. ¿Ya tienes cuenta?{" "}
+        <Link href="/portal-ciudadano/ingresar" className="font-semibold text-brand underline">Ingresa aquí</Link>.
       </p>
       <Notice tono="alerta" className="my-5">{AVISO_RUFE}</Notice>
       <RegistroForm onRegistrado={() => router.push("/portal-ciudadano")} />

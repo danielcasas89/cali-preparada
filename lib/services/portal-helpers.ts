@@ -40,12 +40,12 @@ export const PASOS_PLAN: {
   completo: (p: PlanFamiliar) => boolean;
   resumen: (p: PlanFamiliar) => string;
 }[] = [
-  { id: "direccion", titulo: "Dirección del hogar", ayuda: "Dónde vive su familia", campo: "direccion", minutos: 1, completo: (p) => !!p.direccion, resumen: (p) => p.direccion },
+  { id: "direccion", titulo: "Dirección del hogar", ayuda: "Dónde vive tu familia", campo: "direccion", minutos: 1, completo: (p) => !!p.direccion, resumen: (p) => p.direccion },
   { id: "integrantes", titulo: "Integrantes", ayuda: "Cuántas personas viven en el hogar", campo: "integrantes", minutos: 1, completo: (p) => p.integrantes > 0, resumen: (p) => `${p.integrantes} ${p.integrantes === 1 ? "persona" : "personas"}` },
   { id: "apoyo", titulo: "Personas con apoyo especial", ayuda: "Niños pequeños, personas mayores, con discapacidad o gestantes", campo: "apoyoEspecial", minutos: 1, completo: (p) => !!p.apoyoEspecial, resumen: (p) => p.apoyoEspecial ?? "" },
   { id: "contacto", titulo: "Contacto principal", ayuda: "A quién llamar primero", campo: "contactoPrincipal.nombre", minutos: 1, completo: (p) => !!p.contactoPrincipal.nombre && !!p.contactoPrincipal.telefono, resumen: (p) => p.contactoPrincipal.nombre },
-  { id: "alterno", titulo: "Contacto alternativo", ayuda: "Por si no logra comunicarse con el principal", campo: "contactoAlterno.nombre", minutos: 1, completo: (p) => !!p.contactoAlterno.nombre && !!p.contactoAlterno.telefono, resumen: (p) => p.contactoAlterno.nombre },
+  { id: "alterno", titulo: "Contacto alternativo", ayuda: "Por si no logras comunicarte con el principal", campo: "contactoAlterno.nombre", minutos: 1, completo: (p) => !!p.contactoAlterno.nombre && !!p.contactoAlterno.telefono, resumen: (p) => p.contactoAlterno.nombre },
   { id: "punto-barrio", titulo: "Punto de encuentro en el barrio", ayuda: "Un lugar abierto y cercano para reunirse", campo: "puntoEncuentroBarrio", minutos: 1, completo: (p) => !!p.puntoEncuentroBarrio, resumen: (p) => p.puntoEncuentroBarrio },
   { id: "punto-externo", titulo: "Punto de encuentro fuera del barrio", ayuda: "Si no pueden volver a casa, por ejemplo donde un familiar", campo: "puntoEncuentroExterno", minutos: 1, completo: (p) => !!p.puntoEncuentroExterno, resumen: (p) => p.puntoEncuentroExterno },
-  { id: "ruta", titulo: "Ruta de evacuación", ayuda: "El recorrido desde su vivienda hasta un lugar seguro", campo: "rutaEvacuacion", minutos: 3, completo: (p) => !!p.rutaEvacuacion, resumen: (p) => p.rutaEvacuacion },
+  { id: "ruta", titulo: "Ruta de evacuación", ayuda: "El recorrido desde tu casa hasta un lugar seguro", campo: "rutaEvacuacion", minutos: 3, completo: (p) => !!p.rutaEvacuacion, resumen: (p) => p.rutaEvacuacion },
 ];

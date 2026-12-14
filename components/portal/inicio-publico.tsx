@@ -12,14 +12,14 @@ import { AVISO_RUFE, CATEGORIAS_COMUNICADO } from "@/lib/data/constants";
 import { cn, formatDate } from "@/lib/utils";
 
 const CON_CUENTA = [
-  { icon: TriangleAlert, titulo: "Reportar una emergencia", texto: "Avise sobre grietas, muros en peligro, postes caídos o fugas de gas y agua en su barrio.", tono: "bg-peligro-soft text-peligro" },
-  { icon: ClipboardList, titulo: "Responder la encuesta", texto: "Ayude a planear talleres, kits y visitas en su comuna. Disponible muy pronto.", tono: "bg-brand-soft text-brand" },
-  { icon: ListChecks, titulo: "Seguir sus reportes", texto: "Vea en qué estado está cada reporte: recibido, validado, en gestión o cerrado.", tono: "bg-brand-soft text-brand" },
-  { icon: Backpack, titulo: "Preparar su hogar", texto: "Arme el plan familiar y revise qué le falta a su maleta de emergencia.", tono: "bg-brand-soft text-brand" },
+  { icon: TriangleAlert, titulo: "Reportar una emergencia", texto: "Avísanos de grietas, muros en peligro, postes caídos o fugas de gas y agua en tu barrio.", tono: "bg-peligro-soft text-peligro" },
+  { icon: ClipboardList, titulo: "Responder la encuesta", texto: "Ayúdanos a planear talleres, kits y visitas en tu comuna. Muy pronto.", tono: "bg-brand-soft text-brand" },
+  { icon: ListChecks, titulo: "Seguir tus reportes", texto: "Mira en qué estado está cada reporte: recibido, validado, en gestión o cerrado.", tono: "bg-brand-soft text-brand" },
+  { icon: Backpack, titulo: "Preparar tu hogar", texto: "Arma tu plan familiar y revisa qué le falta a tu maleta de emergencia.", tono: "bg-brand-soft text-brand" },
 ];
 
 const MITOS = [
-  { mito: "«Los sismos se pueden predecir»", verdad: "Nadie puede anunciar fecha ni hora. Un mensaje que lo anuncie es falso." },
+  { mito: "«Los sismos se pueden predecir»", verdad: "Nadie puede anunciar la fecha ni la hora. Si un mensaje lo anuncia, es falso." },
   { mito: "«Hay que pararse bajo el marco de la puerta»", verdad: "El marco no protege de lo que cae. Es mejor una mesa firme." },
 ];
 
@@ -27,17 +27,17 @@ const MOMENTOS = [
   {
     titulo: "Antes",
     color: "border-t-brand",
-    puntos: ["Acuerde con su familia un punto de encuentro", "Tenga lista una maleta con agua, linterna, botiquín y documentos", "Asegure a la pared muebles altos y objetos pesados", "Identifique las salidas de su casa y de su trabajo"],
+    puntos: ["Acuerda con tu familia un punto de encuentro", "Ten lista una maleta con agua, linterna, botiquín y documentos", "Asegura a la pared los muebles altos y objetos pesados", "Identifica las salidas de tu casa y de tu trabajo"],
   },
   {
     titulo: "Durante",
     color: "border-t-peligro",
-    puntos: ["Agáchese, cúbrase y sujétese bajo una mesa firme", "Aléjese de ventanas, vidrios y objetos que puedan caer", "No use ascensores ni salga corriendo por escaleras", "Si está en la calle, aléjese de postes, muros y cables"],
+    puntos: ["Agáchate, cúbrete y sujétate bajo una mesa firme", "Aléjate de ventanas, vidrios y objetos que puedan caer", "No uses el ascensor ni salgas corriendo por las escaleras", "Si estás en la calle, aléjate de postes, muros y cables"],
   },
   {
     titulo: "Después",
     color: "border-t-guadua",
-    puntos: ["Revise si hay personas heridas y pida ayuda al 123", "Salga con calma hacia su punto de encuentro", "Si huele a gas, no encienda luces ni fósforos", "Infórmese solo por canales oficiales"],
+    puntos: ["Revisa si hay personas heridas y pide ayuda al 123", "Sal con calma hacia tu punto de encuentro", "Si huele a gas, no enciendas luces ni fósforos", "Infórmate solo por canales oficiales"],
   },
 ];
 
@@ -57,7 +57,7 @@ export function InicioPublico() {
             <p className="text-[11px] font-extrabold uppercase tracking-[0.1em] text-sky-200 sm:text-xs">Programa de preparación ante sismos</p>
             <h1 className="mt-2 text-[23px] font-extrabold leading-tight text-white sm:mt-3 sm:text-[40px]">Cali se prepara para responder ante un sismo</h1>
             <p className="mt-4 hidden max-w-xl text-base leading-relaxed text-white/90 sm:block">
-              Aquí encuentra qué hacer antes, durante y después de un sismo, los comunicados del programa y, con su cuenta, un canal directo para reportar emergencias en su barrio.
+              Aquí encuentras qué hacer antes, durante y después de un sismo, los comunicados del programa y, con tu cuenta, un canal directo para reportar emergencias en tu barrio.
             </p>
             <div className="mt-5 flex flex-col gap-3 sm:mt-7 sm:flex-row">
               <a href="#registro" className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-white px-6 font-bold text-brand transition-colors hover:bg-brand-soft">
@@ -100,9 +100,9 @@ export function InicioPublico() {
         </div>
       </section>
 
-      {/* Con su cuenta */}
+      {/* Con tu cuenta */}
       <section>
-        <h2 className="text-xl font-extrabold sm:text-2xl">Con su cuenta puede</h2>
+        <h2 className="text-xl font-extrabold sm:text-2xl">Con tu cuenta puedes</h2>
         <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {CON_CUENTA.map((c) => (
             <Card key={c.titulo} className="rounded-2xl p-5">
@@ -155,10 +155,10 @@ export function InicioPublico() {
       {/* Registro */}
       <section id="registro" className="scroll-mt-24 grid gap-6 lg:grid-cols-[1fr_1.5fr]">
         <div>
-          <h2 className="text-xl font-extrabold sm:text-2xl">Cree su cuenta</h2>
-          <p className="mt-2 text-[15px] leading-relaxed text-ink-muted">Es gratis y toma unos 3 minutos. Después podrá reportar emergencias y responder la encuesta del programa.</p>
+          <h2 className="text-xl font-extrabold sm:text-2xl">Crea tu cuenta</h2>
+          <p className="mt-2 text-[15px] leading-relaxed text-ink-muted">Es gratis y toma unos 3 minutos. Después podrás reportar emergencias y responder la encuesta del programa.</p>
           <ol className="mt-5 space-y-3">
-            {["Complete sus datos y su barrio", "Autorice el tratamiento de sus datos", "Listo: entra de inmediato a su cuenta"].map((t, i) => (
+            {["Completa tus datos y tu barrio", "Autoriza el tratamiento de tus datos", "¡Listo! Entras de una a tu cuenta"].map((t, i) => (
               <li key={t} className="flex items-center gap-3 text-sm font-semibold">
                 <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand text-white">{i + 1}</span> {t}
               </li>
@@ -166,7 +166,7 @@ export function InicioPublico() {
           </ol>
           <Notice tono="alerta" className="mt-6">{AVISO_RUFE}</Notice>
           <p className="mt-4 text-sm text-ink-muted">
-            ¿Ya tiene cuenta? <Link href="/portal-ciudadano/ingresar" className="font-semibold text-brand underline">Ingrese aquí</Link>
+            ¿Ya tienes cuenta? <Link href="/portal-ciudadano/ingresar" className="font-semibold text-brand underline">Ingresa aquí</Link>
           </p>
         </div>
         <RegistroForm onRegistrado={() => { window.scrollTo({ top: 0, behavior: "smooth" }); router.refresh(); }} />

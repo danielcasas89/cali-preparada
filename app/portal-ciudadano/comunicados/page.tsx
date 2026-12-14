@@ -18,7 +18,7 @@ export default function ComunicadosPage() {
   return (
     <div className="max-w-3xl">
       <h1 className="text-2xl font-bold">Mensajes y comunicados</h1>
-      <p className="mt-1 text-sm text-ink-muted">Información de prevención, campañas y mensajes para su comuna.</p>
+      <p className="mt-1 text-sm text-ink-muted">Información de prevención, campañas y mensajes para tu comuna.</p>
       <Notice tono="alerta" className="mt-5">{AVISO_COMUNICADOS}</Notice>
 
       <div className="-mx-4 mt-5 flex gap-2 overflow-x-auto px-4 pb-1">

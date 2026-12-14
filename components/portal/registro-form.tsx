@@ -23,7 +23,7 @@ export function RegistroForm({ onRegistrado }: { onRegistrado: (c: Ciudadano) =>
   const onSubmit = async (data: RegistroInput) => {
     try {
       const c = await registrarCiudadano(data);
-      toast("exito", "Cuenta creada", `Bienvenida o bienvenido, ${c.nombres}.`);
+      toast("exito", "Cuenta creada", `¡Te damos la bienvenida, ${c.nombres}!`);
       onRegistrado(c);
     } catch (e) {
       toast("error", "No se pudo completar el registro", (e as Error).message);

@@ -63,7 +63,7 @@ export default function ContenidoDetalle() {
         )}
       </div>
 
-      <Notice className="mt-8">Ante una emergencia, siga siempre las indicaciones de las autoridades de gestión del riesgo y llame al 123.</Notice>
+      <Notice className="mt-8">Ante una emergencia, sigue siempre las indicaciones de las autoridades de gestión del riesgo y llama al 123.</Notice>
     </article>
   );
 }

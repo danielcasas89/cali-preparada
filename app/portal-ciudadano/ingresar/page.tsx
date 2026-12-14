@@ -35,7 +35,7 @@ export default function IngresarPage() {
       <div className="text-center">
         <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-brand-soft text-brand"><LogIn className="size-7" /></span>
         <h1 className="mt-4 text-2xl font-extrabold">Ingresar a mi cuenta</h1>
-        <p className="mt-1 text-sm text-ink-muted">Para reportar una emergencia y responder la encuesta.</p>
+        <p className="mt-1 text-sm text-ink-muted">Entra para reportar una emergencia y responder la encuesta.</p>
       </div>
       <Card className="mt-6 rounded-2xl p-6">
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
@@ -51,7 +51,7 @@ export default function IngresarPage() {
         </form>
       </Card>
       <p className="mt-5 text-center text-sm text-ink-muted">
-        ¿Todavía no tiene cuenta? <Link href="/portal-ciudadano/registro" className="font-semibold text-brand underline">Regístrese</Link>
+        ¿Todavía no tienes cuenta? <Link href="/portal-ciudadano/registro" className="font-semibold text-brand underline">Regístrate</Link>
       </p>
     </div>
   );

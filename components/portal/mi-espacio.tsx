@@ -80,7 +80,7 @@ export function MiEspacio() {
               <span className="rounded-full bg-oro-soft px-2.5 py-1 text-xs font-bold text-alerta">En preparación</span>
             </div>
             <h2 className="mt-4 text-2xl font-extrabold">Encuesta del programa</h2>
-            <p className="mt-2 text-[15px] leading-relaxed text-ink-muted">Pronto podrá responder aquí la encuesta del programa. Le avisaremos cuando esté disponible.</p>
+            <p className="mt-2 text-[15px] leading-relaxed text-ink-muted">Pronto podrás responder aquí la encuesta del programa. Te avisaremos cuando esté lista.</p>
           </div>
           <Link href="/portal-ciudadano/encuesta" className="inline-flex h-12 w-fit items-center gap-2 rounded-xl border-[1.5px] border-line px-5 font-bold text-brand transition-colors hover:bg-brand-soft">
             Ver la encuesta <ChevronRight className="size-4" />
@@ -91,12 +91,12 @@ export function MiEspacio() {
       <div className="grid gap-5 lg:grid-cols-2">
         <Card className="flex flex-col gap-5 rounded-3xl p-5 sm:p-6">
           <div className="flex items-center justify-between">
-            <h2 className="font-extrabold">Prepare su hogar</h2>
+            <h2 className="font-extrabold">Prepara tu hogar</h2>
             <span className="tabular text-sm font-bold text-ink-muted">{total}%</span>
           </div>
           {[
-            { href: siguientePlan ? `/portal-ciudadano/plan?paso=${siguientePlan.id}` : "/portal-ciudadano/plan", icon: Users, titulo: "Plan familiar", detalle: !plan ? "Aún no lo ha creado" : pasosFaltantes.length ? `Siguiente: ${siguientePlan?.titulo.toLowerCase()}` : "Completo", valor: pPlan, tono: "brand" as const, color: "bg-brand-soft text-brand", texto: "text-brand" },
-            { href: "/portal-ciudadano/kit", icon: Backpack, titulo: "Kit de emergencia", detalle: faltanKit ? `Le ${faltanKit === 1 ? "falta 1 elemento" : `faltan ${faltanKit} elementos`}${revision.dias !== null && revision.vencida ? " · revisión pendiente" : ""}` : "Completo", valor: pKit, tono: "guadua" as const, color: "bg-guadua-soft text-guadua-dark", texto: "text-guadua-dark" },
+            { href: siguientePlan ? `/portal-ciudadano/plan?paso=${siguientePlan.id}` : "/portal-ciudadano/plan", icon: Users, titulo: "Plan familiar", detalle: !plan ? "Aún no lo has creado" : pasosFaltantes.length ? `Siguiente: ${siguientePlan?.titulo.toLowerCase()}` : "Completo", valor: pPlan, tono: "brand" as const, color: "bg-brand-soft text-brand", texto: "text-brand" },
+            { href: "/portal-ciudadano/kit", icon: Backpack, titulo: "Kit de emergencia", detalle: faltanKit ? `Te ${faltanKit === 1 ? "falta 1 elemento" : `faltan ${faltanKit} elementos`}${revision.dias !== null && revision.vencida ? " · revisión pendiente" : ""}` : "Completo", valor: pKit, tono: "guadua" as const, color: "bg-guadua-soft text-guadua-dark", texto: "text-guadua-dark" },
           ].map((p) => (
             <Link key={p.titulo} href={p.href} className="group flex items-center gap-4">
               <span className={cn("grid size-11 shrink-0 place-items-center rounded-xl", p.color)}><p.icon className="size-5" /></span>
@@ -119,7 +119,7 @@ export function MiEspacio() {
           </div>
           {misReportes.length === 0 ? (
             <div className="mt-4 rounded-2xl border border-dashed border-line p-5 text-center">
-              <p className="text-sm text-ink-muted">Aún no ha enviado reportes.</p>
+              <p className="text-sm text-ink-muted">Aún no has enviado reportes.</p>
               <Link href="/portal-ciudadano/reportes" className="mt-2 inline-flex items-center gap-1 text-sm font-bold text-brand hover:underline">Reportar una emergencia <ArrowRight className="size-4" /></Link>
             </div>
           ) : (
@@ -150,7 +150,7 @@ export function MiEspacio() {
 
         <Card className="rounded-3xl p-5 sm:p-6">
           <div className="flex items-center justify-between">
-            <h2 className="font-extrabold">Aprenda en pocos minutos</h2>
+            <h2 className="font-extrabold">Aprende en pocos minutos</h2>
             <Link href="/portal-ciudadano/aprende" className="text-sm font-bold text-brand hover:underline">Ver todo</Link>
           </div>
           <div className="mt-4 grid gap-3 sm:grid-cols-3">
