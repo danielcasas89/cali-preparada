@@ -1,6 +1,7 @@
 // Solo para el servidor: reportes ciudadanos en Supabase
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { barriosSeed, comunasSeed, rolesSeed } from "@/lib/data/catalogos";
+import { barriosSeed, comunasSeed } from "@/lib/data/catalogos";
+import { permisoModulo } from "@/lib/auth/contexto-funcionario";
 import type { EstadoReporte, Reporte } from "@/types";
 
 export const BUCKET_FOTOS = "reportes";
@@ -51,10 +52,8 @@ export function bytesFoto(dataUrl: string) {
   return bytes.length <= 3 * 1024 * 1024 ? { bytes, tipo: `image/${m[1]}`, ext: m[1] === "jpeg" ? "jpg" : m[1] } : null;
 }
 
-/** Nivel del rol sobre el módulo de reportes, según los roles base */
-export function permisoReportes(rol: string) {
-  return rolesSeed.find((r) => r.id === rol)?.permisos.reportes ?? "ninguno";
-}
+/** Nivel del rol sobre el módulo de reportes */
+export const permisoReportes = (rol: string) => permisoModulo(rol, "reportes");
 
 /** ¿El punto cae dentro de Santiago de Cali (zona urbana y rural)? */
 export const dentroDeCali = (lat?: number, lng?: number) =>

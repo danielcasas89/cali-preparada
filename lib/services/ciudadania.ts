@@ -2,7 +2,7 @@
 import { docs, repos } from "@/lib/repositories";
 import { uid } from "@/lib/utils";
 import type { IngresoInput, RegistroInput, PlanInput, ReporteInput } from "@/lib/validations";
-import type { Ciudadano, KitChecklist, PlanFamiliar, Reporte } from "@/types";
+import type { Ciudadano, Comunicado, Contenido, KitChecklist, PlanFamiliar, Reporte } from "@/types";
 import { registrarEvento } from "./auditoria";
 import { coordenadasDemo } from "./geo";
 
@@ -70,6 +70,14 @@ export async function sincronizarSesionCiudadano() {
   if (actual?.ciudadanoId !== ciudadano.id) {
     await docs.sesion.set({ tipo: "ciudadano", ciudadanoId: ciudadano.id, usuarioId: actual?.usuarioId ?? null });
   }
+}
+
+/** Trae las guías y comunicados publicados para el portal */
+export async function sincronizarPublicacionesPortal() {
+  const r = await fetch("/api/publico/publicaciones", { cache: "no-store" }).catch(() => null);
+  if (!r?.ok) return;
+  const d = (await r.json()) as { contenidos: Contenido[]; comunicados: Comunicado[] };
+  await Promise.all([repos.contenidos.replaceAll(d.contenidos), repos.comunicados.replaceAll(d.comunicados)]);
 }
 
 export async function cerrarSesionCiudadano() {
