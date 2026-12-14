@@ -27,7 +27,7 @@ export interface ConcentrationPoint {
 const COLORS = { hogar: "#3366CC", reporte: "#DA291C" };
 
 /**
- * Mapa base con teselas públicas de CARTO/OpenStreetMap (sin API key).
+ * Mapa base de OpenStreetMap (sin API key).
  * Los puntos sin ubicación precisa se dibujan con borde punteado en el centro de su comuna.
  */
 export default function GeoMap({ points, concentration, showConcentration }: { points: MapPoint[]; concentration: ConcentrationPoint[]; showConcentration: boolean }) {
@@ -35,8 +35,9 @@ export default function GeoMap({ points, concentration, showConcentration }: { p
   return (
     <MapContainer center={[3.43, -76.52]} zoom={12} scrollWheelZoom className="h-full w-full" attributionControl>
       <TileLayer
-        url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+        url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+        maxZoom={19}
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
       />
       {showConcentration &&
         concentration.map((c) => (
