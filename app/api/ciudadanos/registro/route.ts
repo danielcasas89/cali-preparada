@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { registroSchema } from "@/lib/validations";
 import { supabaseServidor } from "@/lib/supabase/servidor";
+import { barriosSeed, comunasSeed } from "@/lib/data/catalogos";
 
 export const runtime = "nodejs";
 
@@ -17,6 +18,11 @@ export async function POST(req: Request) {
   }
   const d = datos.data;
 
+  // Se guardan los nombres tal como se muestran (p. ej. "Comuna 11", "La Independencia")
+  const comuna = comunasSeed.find((c) => c.id === d.comunaId);
+  const barrio = barriosSeed.find((b) => b.id === d.barrioId && b.comunaId === d.comunaId);
+  if (!comuna || !barrio) return NextResponse.json({ error: "Seleccione una comuna y un barrio válidos." }, { status: 400 });
+
   const { data, error } = await db
     .from("ciudadanos")
     .insert({
@@ -26,8 +32,8 @@ export async function POST(req: Request) {
       apellidos: d.apellidos,
       telefono: d.telefono,
       email: d.email.toLowerCase(),
-      comuna_id: d.comunaId,
-      barrio_id: d.barrioId,
+      comuna: comuna.nombre,
+      barrio: barrio.nombre,
       direccion: d.direccion,
       autoriza_datos: d.autorizaDatos,
       acepta_terminos: d.aceptaTerminos,
