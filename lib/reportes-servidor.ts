@@ -1,12 +1,12 @@
 // Solo para el servidor: reportes ciudadanos en Supabase
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { barriosSeed, comunasSeed } from "@/lib/data/catalogos";
+import { barriosSeed, comunasSeed, rolesSeed } from "@/lib/data/catalogos";
 import type { EstadoReporte, Reporte } from "@/types";
 
 export const BUCKET_FOTOS = "reportes";
 const VIGENCIA_FOTO_S = 60 * 60;
 
-/** Fila de `reportes` (con su historial) → Reporte de la app. Las observaciones internas no se incluyen. */
+/** Fila de `reportes` (con su historial y, para funcionarios, sus observaciones) → Reporte de la app */
 export function aReporte(r: Record<string, any>, fotoUrl?: string): Reporte {
   const comuna = comunasSeed.find((c) => c.nombre === r.comuna);
   const barrio = barriosSeed.find((b) => b.nombre === r.barrio && b.comunaId === comuna?.id);
@@ -22,8 +22,11 @@ export function aReporte(r: Record<string, any>, fotoUrl?: string): Reporte {
     fecha: r.fecha_hecho,
     estado: r.estado as EstadoReporte,
     ciudadanoId: r.ciudadano_id ?? undefined,
+    reportante: r.ciudadanos ? { nombre: `${r.ciudadanos.nombres} ${r.ciudadanos.apellidos}`, telefono: r.ciudadanos.telefono, email: r.ciudadanos.email } : undefined,
     responsable: r.responsable ?? undefined,
-    observaciones: [],
+    observaciones: ((r.reportes_observaciones ?? []) as Record<string, any>[])
+      .sort((a, b) => a.fecha.localeCompare(b.fecha))
+      .map((o) => ({ id: o.id, fecha: o.fecha, autor: o.autor, texto: o.texto })),
     historial: ((r.reportes_historial ?? []) as Record<string, any>[])
       .sort((a, b) => a.fecha.localeCompare(b.fecha))
       .map((h) => ({ id: h.id, fecha: h.fecha, autor: h.autor, de: h.estado_anterior, a: h.estado_nuevo, nota: h.nota ?? undefined })),
@@ -45,4 +48,9 @@ export function bytesFoto(dataUrl: string) {
   if (!m) return null;
   const bytes = Buffer.from(m[2], "base64");
   return bytes.length <= 3 * 1024 * 1024 ? { bytes, tipo: `image/${m[1]}`, ext: m[1] === "jpeg" ? "jpg" : m[1] } : null;
+}
+
+/** Nivel del rol sobre el módulo de reportes, según los roles base */
+export function permisoReportes(rol: string) {
+  return rolesSeed.find((r) => r.id === rol)?.permisos.reportes ?? "ninguno";
 }

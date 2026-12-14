@@ -77,13 +77,13 @@ function DetalleReporte({ reporte, onClose }: { reporte: Reporte; onClose: () =>
             <p className="mt-3 flex items-start gap-1.5 text-sm text-ink-muted">
               <MapPin className="mt-0.5 size-4 shrink-0" /> {reporte.direccion}, {cat.barrio(reporte.barrioId)}, {cat.comuna(reporte.comunaId)}
             </p>
-            <p className="tabular mt-1 pl-[22px] text-xs text-ink-faint">Coordenadas aproximadas (ficticias): {reporte.lat}, {reporte.lng}</p>
+            <p className="tabular mt-1 pl-[22px] text-xs text-ink-faint">Ubicación aproximada (centro de la comuna): {reporte.lat}, {reporte.lng}</p>
           </div>
         </div>
 
         <DefinitionList items={[
-          ["Reportado por", ciudadano ? `${ciudadano.nombres} ${ciudadano.apellidos}` : "Ciudadano no identificado"],
-          ["Contacto", ciudadano?.telefono],
+          ["Reportado por", reporte.reportante?.nombre ?? (ciudadano ? `${ciudadano.nombres} ${ciudadano.apellidos}` : "Ciudadano no identificado")],
+          ["Contacto", [reporte.reportante?.telefono ?? ciudadano?.telefono, reporte.reportante?.email].filter(Boolean).join(" · ")],
           ["Fecha del reporte", formatDate(reporte.fecha)],
           ["Responsable de revisión", reporte.responsable ?? "Sin asignar"],
         ]} />
@@ -191,7 +191,7 @@ export default function ReportesAdminPage() {
   ];
 
   const exportar = () => {
-    if (downloadCSV("reportes-ciudadanos-demo", filtrados.map((r) => ({ radicado: r.radicado, tipo: cat.tipoRiesgo(r.tipoRiesgoId), comuna: cat.comuna(r.comunaId), barrio: cat.barrio(r.barrioId), direccion: r.direccion, fecha: r.fecha.slice(0, 10), estado: ESTADOS_REPORTE.find((e) => e.id === r.estado)?.nombre, responsable: r.responsable ?? "", descripcion: r.descripcion })))) {
+    if (downloadCSV("reportes-ciudadanos", filtrados.map((r) => ({ radicado: r.radicado, tipo: cat.tipoRiesgo(r.tipoRiesgoId), comuna: cat.comuna(r.comunaId), barrio: cat.barrio(r.barrioId), direccion: r.direccion, fecha: r.fecha.slice(0, 10), estado: ESTADOS_REPORTE.find((e) => e.id === r.estado)?.nombre, responsable: r.responsable ?? "", descripcion: r.descripcion })))) {
       registrarExportacion(`${filtrados.length} reportes ciudadanos`);
       toast("exito", "CSV exportado");
     }

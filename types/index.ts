@@ -113,6 +113,8 @@ export interface Reporte extends Entity {
   fecha: string;
   estado: EstadoReporte;
   ciudadanoId?: ID;
+  /** Datos de contacto de quien reportó (solo en el panel) */
+  reportante?: { nombre: string; telefono: string; email: string };
   responsable?: string;
   observaciones: ObservacionInterna[];
   historial: CambioEstado[];
