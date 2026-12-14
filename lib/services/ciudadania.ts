@@ -18,7 +18,7 @@ async function guardarEnBaseDeDatos(input: RegistroInput): Promise<{ id: string;
 export async function registrarCiudadano(input: RegistroInput) {
   const ciudadanos = await repos.ciudadanos.list();
   if (ciudadanos.some((c) => c.numeroDocumento === input.numeroDocumento && c.tipoDocumento === input.tipoDocumento)) {
-    throw new Error("Ya existe una cuenta con ese documento. Ingrese con su documento.");
+    throw new Error("Ya existe una cuenta con ese documento. Ingresa con tu documento.");
   }
   const guardado = await guardarEnBaseDeDatos(input);
   const ciudadano: Ciudadano = { id: guardado?.id ?? uid("ci"), ...input, fechaRegistro: guardado?.fechaRegistro ?? new Date().toISOString() };
@@ -33,7 +33,7 @@ export async function registrarCiudadano(input: RegistroInput) {
 export async function ingresarCiudadano(input: IngresoInput) {
   const ciudadanos = await repos.ciudadanos.list();
   const c = ciudadanos.find((x) => x.tipoDocumento === input.tipoDocumento && x.numeroDocumento === input.numeroDocumento.trim());
-  if (!c) throw new Error("No encontramos una cuenta con ese documento. Verifique los datos o regístrese.");
+  if (!c) throw new Error("No encontramos una cuenta con ese documento. Revisa los datos o regístrate.");
   const actual = await docs.sesion.get();
   await docs.sesion.set({ tipo: "ciudadano", ciudadanoId: c.id, usuarioId: actual?.usuarioId ?? null });
   return c;

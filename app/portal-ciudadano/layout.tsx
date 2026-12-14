@@ -22,8 +22,8 @@ const BASE = "/portal-ciudadano";
 const PRIVADAS: { href: string; que: string }[] = [
   { href: `${BASE}/reportes`, que: "reportar una emergencia" },
   { href: `${BASE}/encuesta`, que: "responder la encuesta" },
-  { href: `${BASE}/plan`, que: "crear su plan familiar" },
-  { href: `${BASE}/kit`, que: "revisar su kit" },
+  { href: `${BASE}/plan`, que: "crear tu plan familiar" },
+  { href: `${BASE}/kit`, que: "revisar tu kit" },
 ];
 
 type NavItem = { href: string; label: string; icon: typeof Home; badge?: number; etiqueta?: string };
@@ -126,8 +126,8 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
             </button>
           ) : (
             <div className="rounded-2xl border border-line p-3">
-              <p className="text-sm font-bold">¿Necesita reportar?</p>
-              <p className="mt-0.5 text-xs text-ink-muted">Cree su cuenta para reportar emergencias y responder la encuesta.</p>
+              <p className="text-sm font-bold">¿Necesitas reportar?</p>
+              <p className="mt-0.5 text-xs text-ink-muted">Crea tu cuenta para reportar emergencias y responder la encuesta.</p>
               <Link href={`${BASE}/registro`} className="mt-3 flex h-10 items-center justify-center gap-2 rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-deep">
                 <UserPlus className="size-4" /> Crear mi cuenta
               </Link>

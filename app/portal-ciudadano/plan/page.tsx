@@ -75,7 +75,7 @@ function PlanContent() {
 
   const onSubmit = async (data: PlanInput) => {
     await guardarPlan(ciudadano.id, data);
-    toast("exito", "Plan familiar guardado", `Su plan está ${avancePlan({ ...data, id: "", actualizado: "" })}% diligenciado.`);
+    toast("exito", "Plan familiar guardado", `Tu plan está ${avancePlan({ ...data, id: "", actualizado: "" })}% diligenciado.`);
     setEditando(false);
   };
 
@@ -148,7 +148,7 @@ function PlanContent() {
               <Field label="Punto de encuentro fuera del barrio" htmlFor="puntoEncuentroExterno">
                 <Input id="puntoEncuentroExterno" placeholder="Ej.: casa de un familiar" {...register("puntoEncuentroExterno")} />
               </Field>
-              <Field label="Ruta de evacuación" className="sm:col-span-2" hint="Describa el recorrido desde su vivienda hasta un lugar abierto y seguro" htmlFor="rutaEvacuacion">
+              <Field label="Ruta de evacuación" className="sm:col-span-2" hint="Describe el recorrido desde tu casa hasta un lugar abierto y seguro" htmlFor="rutaEvacuacion">
                 <Textarea id="rutaEvacuacion" {...register("rutaEvacuacion")} />
               </Field>
               <Field label="Información adicional" className="sm:col-span-2" hint="Medicamentos, mascotas, documentos o cualquier dato útil" htmlFor="info">
@@ -174,8 +174,8 @@ function PlanContent() {
                 <span className="tabular absolute inset-0 grid place-items-center text-sm font-extrabold">{hechos}/{PASOS_PLAN.length}</span>
               </div>
               <div>
-                <p className="font-extrabold">{avance === 100 ? "¡Su plan está completo!" : `Su plan va en ${avance}%`}</p>
-                <p className="mt-0.5 text-[13px] text-ink-muted">{avance === 100 ? "Repáselo con su familia y actualícelo si algo cambia." : "Complete los pasos en orden. Puede guardar y seguir después."}</p>
+                <p className="font-extrabold">{avance === 100 ? "¡Tu plan está completo!" : `Tu plan va en ${avance}%`}</p>
+                <p className="mt-0.5 text-[13px] text-ink-muted">{avance === 100 ? "Repásalo con tu familia y actualízalo si algo cambia." : "Completa los pasos en orden. Puedes guardar y seguir después."}</p>
                 <p className="mt-1 text-xs text-ink-faint">Última actualización: {formatDateTime(plan.actualizado)}</p>
               </div>
             </Card>

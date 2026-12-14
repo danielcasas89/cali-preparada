@@ -108,7 +108,7 @@ export const CATEGORIAS_COMUNICADO: { id: CategoriaComunicado; nombre: string }[
 
 export const KIT_ITEMS: { id: string; nombre: string; detalle: string }[] = [
   { id: "morral", nombre: "Morral", detalle: "Resistente, fácil de cargar y ubicado cerca de la salida." },
-  { id: "linterna", nombre: "Linterna recargable con radio", detalle: "Revise la carga cada mes." },
+  { id: "linterna", nombre: "Linterna recargable con radio", detalle: "Revisa la carga cada mes." },
   { id: "pito", nombre: "Pito de emergencia", detalle: "Sirve para pedir ayuda sin gastar energía." },
   { id: "botiquin", nombre: "Botiquín básico", detalle: "Gasas, vendas, curitas, guantes y antiséptico." },
   { id: "manta", nombre: "Manta térmica", detalle: "Ayuda a conservar el calor corporal." },
@@ -116,7 +116,7 @@ export const KIT_ITEMS: { id: string; nombre: string; detalle: string }[] = [
   { id: "bolsa", nombre: "Bolsa hermética para documentos", detalle: "Mantiene secos los papeles importantes." },
   { id: "tapabocas", nombre: "Tapabocas", detalle: "Protege del polvo y escombros." },
   { id: "gel", nombre: "Gel antibacterial", detalle: "Para higiene de manos cuando no hay agua." },
-  { id: "agua", nombre: "Agua", detalle: "Botellas selladas; renueve según la fecha de vencimiento." },
+  { id: "agua", nombre: "Agua", detalle: "Botellas selladas; renuévalas según la fecha de vencimiento." },
   { id: "alimentos", nombre: "Alimentos no perecederos", detalle: "Enlatados o empacados que no requieran cocción." },
   { id: "medicamentos", nombre: "Medicamentos personales", detalle: "Con copia de la fórmula médica." },
   { id: "documentos", nombre: "Copias de documentos importantes", detalle: "Identidad, escrituras o contrato, seguros." },
@@ -143,7 +143,7 @@ export const AVISO_RUFE =
   "El registro en esta plataforma no reemplaza la inscripción en el RUFE o RUD ni representa una solicitud o aprobación de ayudas. La caracterización oficial corresponde a las autoridades competentes.";
 
 export const AVISO_123 =
-  "Si existe peligro inmediato para la vida o integridad de las personas, comuníquese directamente con la línea 123. Este formulario no reemplaza los servicios de emergencia.";
+  "Si existe peligro inmediato para la vida o integridad de las personas, comunícate directamente con la línea 123. Este formulario no reemplaza los servicios de emergencia.";
 
 export const AVISO_COMUNICADOS =
   "Las alertas oficiales solo pueden ser emitidas por la autoridad competente.";

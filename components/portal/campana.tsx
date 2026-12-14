@@ -27,9 +27,9 @@ export function SkylineCali({ className }: { className?: string }) {
 }
 
 const PASOS = [
-  { titulo: "Agáchese", texto: "Baje al piso antes de que el movimiento lo tumbe." },
-  { titulo: "Cúbrase", texto: "Bajo una mesa firme. Proteja cabeza y cuello." },
-  { titulo: "Sujétese", texto: "Quédese ahí hasta que deje de temblar." },
+  { titulo: "Agáchate", texto: "Baja al piso antes de que el movimiento te tumbe." },
+  { titulo: "Cúbrete", texto: "Bajo una mesa firme. Protege cabeza y cuello." },
+  { titulo: "Sujétate", texto: "Quédate ahí hasta que deje de temblar." },
 ];
 
 /** Los tres pasos del afiche: versión completa (portada) o compacta (celular) */

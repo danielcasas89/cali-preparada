@@ -85,7 +85,7 @@ function Aprende() {
         <div className="space-y-8">
           {grupos.length === 0 && (
             <Card>
-              <EmptyState icon={<BookOpen />} title="No encontramos contenidos" description="Pruebe con otra palabra o elija otro momento." />
+              <EmptyState icon={<BookOpen />} title="No encontramos contenidos" description="Prueba con otra palabra o elige otro momento." />
             </Card>
           )}
           {grupos.map((g) => (
@@ -128,19 +128,19 @@ function Aprende() {
         <aside className="space-y-4">
           <Link href="/portal-ciudadano/plan" className="flex items-center gap-3 rounded-2xl bg-brand p-4 text-white transition-colors hover:bg-brand-deep lg:block lg:p-5">
             <span className="min-w-0 flex-1">
-              <span className="block text-[11px] font-extrabold uppercase tracking-[0.1em] text-[#F2B233]">Empiece por aquí</span>
-              <span className="mt-1 block text-[15px] font-extrabold lg:text-[17px]">Prepare su hogar en 3 pasos</span>
+              <span className="block text-[11px] font-extrabold uppercase tracking-[0.1em] text-[#F2B233]">Empieza por aquí</span>
+              <span className="mt-1 block text-[15px] font-extrabold lg:text-[17px]">Prepara tu hogar en 3 pasos</span>
               <ol className="mt-3 hidden list-decimal space-y-1 pl-5 text-sm lg:block">
-                <li>Asegure su vivienda</li>
-                <li>Acuerde el plan familiar</li>
-                <li>Aliste la maleta</li>
+                <li>Asegura tu vivienda</li>
+                <li>Acuerda el plan familiar</li>
+                <li>Alista la maleta</li>
               </ol>
               <span className="mt-4 hidden h-11 items-center justify-center rounded-xl bg-white text-sm font-bold text-brand lg:flex">Empezar mi plan</span>
             </span>
             <ChevronRight className="size-5 shrink-0 lg:hidden" />
           </Link>
           <Card className="rounded-2xl p-5 text-[13px] leading-relaxed">
-            <h2 className="text-[15px] font-extrabold">Infórmese solo en canales oficiales</h2>
+            <h2 className="text-[15px] font-extrabold">Infórmate solo en canales oficiales</h2>
             <ul className="mt-2 space-y-1 text-ink/85">
               <li>Servicio Geológico Colombiano · <a href="https://www.sgc.gov.co" target="_blank" rel="noopener noreferrer" className="font-semibold text-brand hover:underline">sgc.gov.co</a></li>
               <li>UNGRD · <a href="https://portal.gestiondelriesgo.gov.co" target="_blank" rel="noopener noreferrer" className="font-semibold text-brand hover:underline">gestiondelriesgo.gov.co</a></li>

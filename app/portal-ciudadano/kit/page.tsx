@@ -26,7 +26,7 @@ export default function KitPage() {
   const toggle = (id: string) => actualizarChecklist(ciudadano.id, { ...items, [id]: !items[id] });
   const marcarRevision = async () => {
     await actualizarChecklist(ciudadano.id, items, true);
-    toast("exito", "Revisión registrada", `Le recordaremos revisar su kit en ${DIAS_REVISION_KIT} días.`);
+    toast("exito", "Revisión registrada", `Te recordaremos revisar tu kit en ${DIAS_REVISION_KIT} días.`);
   };
 
   return (
@@ -35,10 +35,10 @@ export default function KitPage() {
     <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
       <div className="min-w-0">
         <h1 className="text-2xl font-bold">Mi kit de emergencia</h1>
-        <p className="mt-1 text-sm text-ink-muted">Marque los elementos que ya tiene en su maleta y vea cuáles le faltan.</p>
+        <p className="mt-1 text-sm text-ink-muted">Marca lo que ya tienes en tu maleta y mira qué te falta.</p>
 
         <Notice className="mt-5">
-          Esta es una lista de verificación para su hogar. El kit físico que entrega el programa a hogares priorizados es un proceso independiente y no se solicita desde aquí.
+          Esta es una lista de verificación para tu hogar. El kit físico que entrega el programa a hogares priorizados es un proceso independiente y no se solicita desde aquí.
         </Notice>
 
         <Card className="mt-5 divide-y divide-line">
@@ -73,7 +73,7 @@ export default function KitPage() {
           <p className="tabular mt-1 text-3xl font-bold">{avance}%</p>
           <Progress className="mt-3" value={avance} tono="guadua" label="Preparación del kit" />
           <p className="mt-3 text-sm text-ink-muted">
-            {disponibles} de {KIT_ITEMS.length} elementos disponibles. {KIT_ITEMS.length - disponibles > 0 ? `Le faltan ${KIT_ITEMS.length - disponibles}.` : "¡Su kit está completo!"}
+            {disponibles} de {KIT_ITEMS.length} elementos disponibles. {KIT_ITEMS.length - disponibles > 0 ? `Te faltan ${KIT_ITEMS.length - disponibles}.` : "¡Tu kit está completo!"}
           </p>
         </Card>
         <Card className={cn("p-5", revision.vencida && "border-amber-200 bg-alerta-soft/50")}>
@@ -83,7 +83,7 @@ export default function KitPage() {
           <p className="mt-2 text-sm text-ink-muted">
             {checklist?.ultimaRevision
               ? <>Última revisión: {formatDate(checklist.ultimaRevision)}. {revision.vencida ? "Es momento de revisar fechas de vencimiento del agua, alimentos y medicamentos." : `Próxima revisión sugerida en ${revision.proxima} días.`}</>
-              : "Aún no ha registrado una revisión completa."}
+              : "Aún no has registrado una revisión completa."}
           </p>
           <Button variant="outline" className="mt-4 w-full" onClick={marcarRevision}>
             <ClipboardCheck /> Registrar revisión de hoy
