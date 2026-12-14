@@ -18,8 +18,8 @@ import type { Comunicado } from "@/types";
 
 function ComunicadoForm({ comunicado, onClose }: { comunicado?: Comunicado; onClose: () => void }) {
   const cat = useCatalogos();
-  const { toast } = useFeedback();
-  const { register, handleSubmit, setValue, formState: { errors, isSubmitting } } = useForm<ComunicadoInput>({
+  const { toast, confirm } = useFeedback();
+  const { register, handleSubmit, setValue, watch, formState: { errors, isSubmitting } } = useForm<ComunicadoInput>({
     resolver: zodResolver(comunicadoSchema),
     defaultValues: comunicado ?? { titulo: "", mensaje: "", categoria: "prevencion", fechaPublicacion: todayISO(), audiencia: "todos", estado: "borrador" },
   });
@@ -27,11 +27,24 @@ function ComunicadoForm({ comunicado, onClose }: { comunicado?: Comunicado; onCl
   const guardar = (estado: "borrador" | "publicado") => {
     setValue("estado", estado);
     return handleSubmit(async (v) => {
-      await guardarComunicado({ ...v, estado }, comunicado?.id);
+      if (estado === "publicado" && comunicado?.estado !== "publicado") {
+        const quienes = v.audiencia === "todos" ? "todos los ciudadanos" : `los ciudadanos de ${cat.comuna(v.audiencia)}`;
+        const ok = await confirm({
+          titulo: v.audiencia === "todos" ? "¿Publicar para toda la ciudad?" : "¿Publicar el comunicado?",
+          mensaje: `«${v.titulo}» lo verán ${quienes} en el portal${v.fechaPublicacion > todayISO() ? ` desde el ${formatDate(v.fechaPublicacion)}` : " desde ahora"}.`,
+          confirmar: "Publicar",
+        });
+        if (!ok) return;
+      }
+      try {
+        await guardarComunicado({ ...v, estado }, comunicado?.id);
+      } catch (e) {
+        return toast("error", "No se pudo guardar", (e as Error).message);
+      }
       toast(
         "exito",
         estado === "publicado" ? "Comunicado publicado" : "Borrador guardado",
-        estado === "publicado" ? (v.fechaPublicacion > todayISO() ? `Será visible en el portal desde el ${formatDate(v.fechaPublicacion)}.` : "Ya es visible en el portal ciudadano. No se enviaron notificaciones reales.") : undefined,
+        estado === "publicado" ? (v.fechaPublicacion > todayISO() ? `Será visible en el portal desde el ${formatDate(v.fechaPublicacion)}.` : "Ya es visible en el portal ciudadano.") : undefined,
       );
       onClose();
     })();
@@ -71,7 +84,18 @@ function ComunicadoForm({ comunicado, onClose }: { comunicado?: Comunicado; onCl
           </Select>
         </Field>
       </form>
-      <Notice className="mt-5">La plataforma simula la publicación: el comunicado se muestra en el portal, pero no se envían correos, SMS ni notificaciones push.</Notice>
+      <section className="mt-5">
+        <p className="text-xs font-bold uppercase tracking-[0.08em] text-ink-muted">Así lo verán en el portal</p>
+        <div className="mt-2 rounded-2xl border border-line bg-fog p-4">
+          <p className="text-xs text-ink-muted">
+            {formatDate(watch("fechaPublicacion"))} · {CATEGORIAS_COMUNICADO.find((x) => x.id === watch("categoria"))?.nombre}
+            {watch("audiencia") !== "todos" && ` · ${cat.comuna(watch("audiencia"))}`}
+          </p>
+          <p className="mt-1 font-bold">{watch("titulo") || "Título del comunicado"}</p>
+          <p className="mt-1 whitespace-pre-line text-sm text-ink/85">{watch("mensaje") || "El mensaje aparecerá aquí."}</p>
+        </div>
+        <p className="mt-2 text-xs text-ink-muted">Se muestra en el portal. No se envían correos, SMS ni notificaciones.</p>
+      </section>
     </Modal>
   );
 }
@@ -88,7 +112,11 @@ export default function ComunicacionesPage() {
 
   const borrar = async (c: Comunicado) => {
     if (!(await confirm({ titulo: "Eliminar comunicado", mensaje: `«${c.titulo}» dejará de mostrarse en el portal.`, confirmar: "Eliminar", peligro: true }))) return;
-    await eliminarComunicado(c.id);
+    try {
+      await eliminarComunicado(c.id);
+    } catch (e) {
+      return toast("error", "No se pudo eliminar", (e as Error).message);
+    }
     toast("exito", "Comunicado eliminado");
   };
 

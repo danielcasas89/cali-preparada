@@ -87,7 +87,11 @@ export default function ContenidosPage() {
 
   const borrar = async (c: Contenido) => {
     if (!(await confirm({ titulo: "Eliminar contenido", mensaje: `«${c.titulo}» dejará de estar disponible en el portal.`, confirmar: "Eliminar", peligro: true }))) return;
-    await eliminarContenido(c.id);
+    try {
+      await eliminarContenido(c.id);
+    } catch (e) {
+      return toast("error", "No se pudo eliminar", (e as Error).message);
+    }
     toast("exito", "Contenido eliminado");
   };
 
@@ -102,7 +106,7 @@ export default function ContenidosPage() {
     { key: "f", header: "Fecha", cell: (c) => formatDate(c.fecha), hideOnMobile: true },
     { key: "d", header: "Descarga", cell: (c) => c.descargable ? <span className="inline-flex items-center gap-1 text-xs"><Download className="size-3.5" /> Sí</span> : <span className="text-xs text-ink-faint">No</span>, hideOnMobile: true },
     { key: "p", header: "Publicado", cell: (c) => editable ? (
-      <div onClick={(e) => e.stopPropagation()}><Switch checked={c.publicado} label={`Publicar ${c.titulo}`} onChange={async () => { await alternarPublicacionContenido(c.id); toast("exito", c.publicado ? "Contenido despublicado" : "Contenido publicado"); }} /></div>
+      <div onClick={(e) => e.stopPropagation()}><Switch checked={c.publicado} label={`Publicar ${c.titulo}`} onChange={async () => { try { await alternarPublicacionContenido(c.id); toast("exito", c.publicado ? "Contenido despublicado" : "Contenido publicado"); } catch (e) { toast("error", "No se pudo cambiar", (e as Error).message); } }} /></div>
     ) : <Badge tono={c.publicado ? "exito" : "neutro"}>{c.publicado ? "Publicado" : "Borrador"}</Badge> },
     { key: "a", header: "", className: "w-32", cell: (c) => (
       <div className="flex justify-end gap-1">

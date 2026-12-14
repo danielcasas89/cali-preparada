@@ -6,7 +6,7 @@ import { BarChart3, Boxes, ClipboardList, FileText, GraduationCap, Home, LayoutD
 import { AppShell, type NavItem } from "@/components/layout/app-shell";
 import { ModuleGate } from "@/components/layout/access-gate";
 import { activarFuncionario } from "@/lib/services/sistema";
-import { sincronizarReportesPanel } from "@/lib/services/gestion";
+import { sincronizarPublicacionesPanel, sincronizarReportesPanel } from "@/lib/services/gestion";
 import { useCollection, useSesion } from "@/lib/hooks/use-data";
 import type { ModuloKey } from "@/types";
 
@@ -44,6 +44,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   // Reportes reales: al entrar y cada minuto
   useEffect(() => {
     if (!listo) return;
+    sincronizarPublicacionesPanel();
     sincronizarReportesPanel();
     const t = setInterval(sincronizarReportesPanel, 60_000);
     return () => clearInterval(t);

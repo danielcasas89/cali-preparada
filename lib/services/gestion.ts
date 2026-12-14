@@ -1,7 +1,7 @@
 /** Servicios del panel administrativo */
 import { repos } from "@/lib/repositories";
 import { ESTADOS_REPORTE, TRANSICIONES_REPORTE } from "@/lib/data/constants";
-import { uid } from "@/lib/utils";
+import { todayISO, uid } from "@/lib/utils";
 import type { ActividadInput, ComunicadoInput, ContenidoInput, EntregaKitInput, HogarInput } from "@/lib/validations";
 import type { Actividad, Comunicado, Contenido, EstadoReporte, Hogar, Reporte } from "@/types";
 import { actorActual, registrarEvento } from "./auditoria";
@@ -161,39 +161,70 @@ export async function actualizarKit(id: string, input: EntregaKitInput) {
   );
 }
 
-/* ---------- Contenidos ---------- */
+/* ---------- Contenidos y comunicados (Supabase; sin base de datos, en el navegador) ---------- */
+
+/** Llama a la API del panel. Devuelve null si no hay base de datos (demo local). */
+async function apiPanel<T>(metodo: string, url: string, body?: unknown): Promise<T | null> {
+  const r = await fetch(url, { method: metodo, headers: body ? { "Content-Type": "application/json" } : undefined, body: body ? JSON.stringify(body) : undefined });
+  if (r.status === 503) return null;
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error ?? "No pudimos guardar el cambio.");
+  return d as T;
+}
+
+/** Trae del servidor las guías y comunicados (también borradores) para el panel */
+export async function sincronizarPublicacionesPanel() {
+  const [ct, cm] = await Promise.all([
+    fetch("/api/funcionarios/contenidos", { cache: "no-store" }).catch(() => null),
+    fetch("/api/funcionarios/comunicados", { cache: "no-store" }).catch(() => null),
+  ]);
+  if (ct?.ok) await repos.contenidos.replaceAll(((await ct.json()) as { contenidos: Contenido[] }).contenidos);
+  if (cm?.ok) await repos.comunicados.replaceAll(((await cm.json()) as { comunicados: Comunicado[] }).comunicados);
+}
 
 export async function guardarContenido(input: ContenidoInput, id?: string) {
   const data = { ...input, enlace: input.enlace || undefined };
-  if (id) {
-    const c = await repos.contenidos.update(id, data);
-    await registrarEvento("Edición", "Contenidos", `Actualizó el contenido «${c.titulo}»`);
-    return c;
+  const r = await apiPanel<{ contenido: Contenido }>(id ? "PATCH" : "POST", id ? `/api/funcionarios/contenidos/${id}` : "/api/funcionarios/contenidos", input);
+  let c: Contenido;
+  if (r) {
+    c = r.contenido;
+    await repos.contenidos.upsert(c);
+  } else if (id) {
+    c = await repos.contenidos.update(id, data);
+  } else {
+    c = { id: uid("ct"), ...data, fecha: todayISO() };
+    await repos.contenidos.create(c);
   }
-  const c: Contenido = { id: uid("ct"), ...data, fecha: new Date().toISOString().slice(0, 10) };
-  await repos.contenidos.create(c);
-  await registrarEvento(c.publicado ? "Publicación" : "Creación", "Contenidos", `${c.publicado ? "Publicó" : "Creó como borrador"} el contenido «${c.titulo}»`);
+  await registrarEvento(id ? "Edición" : c.publicado ? "Publicación" : "Creación", "Contenidos", `${id ? "Actualizó" : c.publicado ? "Publicó" : "Creó como borrador"} el contenido «${c.titulo}»`);
   return c;
 }
 
 export async function alternarPublicacionContenido(id: string) {
   const c = await repos.contenidos.getById(id);
   if (!c) return;
-  await repos.contenidos.update(id, { publicado: !c.publicado });
+  const r = await apiPanel<{ contenido: Contenido }>("PATCH", `/api/funcionarios/contenidos/${id}`, { publicado: !c.publicado });
+  if (r) await repos.contenidos.upsert(r.contenido);
+  else await repos.contenidos.update(id, { publicado: !c.publicado });
   await registrarEvento(c.publicado ? "Despublicación" : "Publicación", "Contenidos", `${c.publicado ? "Despublicó" : "Publicó"} el contenido «${c.titulo}»`);
 }
 
 export async function eliminarContenido(id: string) {
   const c = await repos.contenidos.getById(id);
+  await apiPanel("DELETE", `/api/funcionarios/contenidos/${id}`);
   await repos.contenidos.remove(id);
   await registrarEvento("Eliminación", "Contenidos", `Eliminó el contenido «${c?.titulo ?? id}»`);
 }
 
-/* ---------- Comunicados ---------- */
-
 export async function guardarComunicado(input: ComunicadoInput, id?: string) {
   const previo = id ? await repos.comunicados.getById(id) : undefined;
-  const c: Comunicado = id ? await repos.comunicados.update(id, input) : await repos.comunicados.create({ id: uid("cm"), ...input });
+  const r = await apiPanel<{ comunicado: Comunicado }>(id ? "PATCH" : "POST", id ? `/api/funcionarios/comunicados/${id}` : "/api/funcionarios/comunicados", input);
+  let c: Comunicado;
+  if (r) {
+    c = r.comunicado;
+    await repos.comunicados.upsert(c);
+  } else {
+    c = id ? await repos.comunicados.update(id, input) : await repos.comunicados.create({ id: uid("cm"), ...input });
+  }
   const publicado = c.estado === "publicado" && previo?.estado !== "publicado";
   await registrarEvento(publicado ? "Publicación" : id ? "Edición" : "Creación", "Comunicaciones", `${publicado ? "Publicó" : id ? "Actualizó" : "Creó"} el comunicado «${c.titulo}»`);
   return c;
@@ -201,6 +232,7 @@ export async function guardarComunicado(input: ComunicadoInput, id?: string) {
 
 export async function eliminarComunicado(id: string) {
   const c = await repos.comunicados.getById(id);
+  await apiPanel("DELETE", `/api/funcionarios/comunicados/${id}`);
   await repos.comunicados.remove(id);
   await registrarEvento("Eliminación", "Comunicaciones", `Eliminó el comunicado «${c?.titulo ?? id}»`);
 }
