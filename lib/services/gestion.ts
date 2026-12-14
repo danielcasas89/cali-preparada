@@ -3,7 +3,7 @@ import { repos } from "@/lib/repositories";
 import { ESTADOS_REPORTE, TRANSICIONES_REPORTE } from "@/lib/data/constants";
 import { uid } from "@/lib/utils";
 import type { ActividadInput, ComunicadoInput, ContenidoInput, EntregaKitInput, HogarInput } from "@/lib/validations";
-import type { Actividad, Comunicado, Contenido, EstadoReporte, Hogar } from "@/types";
+import type { Actividad, Comunicado, Contenido, EstadoReporte, Hogar, Reporte } from "@/types";
 import { actorActual, registrarEvento } from "./auditoria";
 import { coordenadasDemo } from "./geo";
 
@@ -49,6 +49,25 @@ export async function eliminarHogar(id: string) {
 
 /* ---------- Reportes ---------- */
 
+/** Trae del servidor todos los reportes reales y reemplaza los de demostración del navegador */
+export async function sincronizarReportesPanel() {
+  const r = await fetch("/api/funcionarios/reportes", { cache: "no-store" }).catch(() => null);
+  if (r?.status === 403) return repos.reportes.replaceAll([]); // su rol no ve reportes: nada de demostración
+  if (!r?.ok) return;
+  const { reportes } = (await r.json()) as { reportes: Reporte[] };
+  await repos.reportes.replaceAll(reportes);
+}
+
+/** Envía la acción al servidor. Devuelve null si no hay base de datos (demo local). */
+async function accionReporte(id: string, body: Record<string, unknown>): Promise<Reporte | null> {
+  const r = await fetch(`/api/funcionarios/reportes/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (r.status === 503) return null;
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error ?? "No pudimos guardar el cambio.");
+  await repos.reportes.upsert(d.reporte);
+  return d.reporte as Reporte;
+}
+
 export async function cambiarEstadoReporte(id: string, a: EstadoReporte, nota?: string) {
   const reporte = await repos.reportes.getById(id);
   if (!reporte) throw new Error("El reporte no existe.");
@@ -56,11 +75,13 @@ export async function cambiarEstadoReporte(id: string, a: EstadoReporte, nota?: 
     throw new Error(`No es posible pasar de ${nombreEstado(reporte.estado)} a ${nombreEstado(a)}.`);
   }
   const autor = await actorActual();
-  const actualizado = await repos.reportes.update(id, {
-    estado: a,
-    responsable: reporte.responsable ?? autor,
-    historial: [...reporte.historial, { id: uid("hx"), fecha: new Date().toISOString(), autor, de: reporte.estado, a, nota: nota || undefined }],
-  });
+  const actualizado =
+    (await accionReporte(id, { accion: "estado", a, nota: nota || undefined })) ??
+    (await repos.reportes.update(id, {
+      estado: a,
+      responsable: reporte.responsable ?? autor,
+      historial: [...reporte.historial, { id: uid("hx"), fecha: new Date().toISOString(), autor, de: reporte.estado, a, nota: nota || undefined }],
+    }));
   await registrarEvento("Cambio de estado", "Reportes ciudadanos", `Reporte ${reporte.radicado}: ${nombreEstado(reporte.estado)} → ${nombreEstado(a)}`);
   return actualizado;
 }
@@ -69,14 +90,16 @@ export async function agregarObservacion(id: string, texto: string) {
   const reporte = await repos.reportes.getById(id);
   if (!reporte) throw new Error("El reporte no existe.");
   const autor = await actorActual();
-  await repos.reportes.update(id, {
-    observaciones: [...reporte.observaciones, { id: uid("ob"), autor, texto, fecha: new Date().toISOString() }],
-  });
+  if (!(await accionReporte(id, { accion: "observacion", texto }))) {
+    await repos.reportes.update(id, {
+      observaciones: [...reporte.observaciones, { id: uid("ob"), autor, texto, fecha: new Date().toISOString() }],
+    });
+  }
   await registrarEvento("Observación", "Reportes ciudadanos", `Agregó una observación interna al reporte ${reporte.radicado}`);
 }
 
 export async function asignarResponsable(id: string, responsable: string) {
-  const reporte = await repos.reportes.update(id, { responsable });
+  const reporte = (await accionReporte(id, { accion: "responsable", responsable })) ?? (await repos.reportes.update(id, { responsable }));
   await registrarEvento("Asignación", "Reportes ciudadanos", `Asignó a ${responsable} la revisión del reporte ${reporte.radicado}`);
 }
 
