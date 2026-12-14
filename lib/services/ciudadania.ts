@@ -113,12 +113,24 @@ export async function actualizarChecklist(ciudadanoId: string, items: Record<str
 
 /** Envía el reporte al servidor. Sin base de datos (demo local) se guarda en el navegador. */
 export async function crearReporte(input: ReporteInput, ciudadanoId?: string) {
-  const r = await fetch("/api/ciudadanos/reportes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input) });
+  let r: Response;
+  try {
+    r = await fetch("/api/ciudadanos/reportes", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+      signal: AbortSignal.timeout(30_000),
+    });
+  } catch {
+    throw new Error("La conexión está tardando mucho. Revisa «Mis reportes» antes de enviarlo de nuevo.");
+  }
   if (r.status !== 503) {
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(d.error ?? "No pudimos enviar el reporte. Intenta de nuevo.");
-    await repos.reportes.upsert(d.reporte as Reporte);
-    return d.reporte as Reporte;
+    // La foto ya está en el servidor; aquí se conserva la vista previa para mostrarla sin otra descarga
+    const reporte = { ...(d.reporte as Reporte), foto: input.foto };
+    repos.reportes.upsert(reporte).catch(() => null);
+    return reporte;
   }
   return crearReporteLocal(input, ciudadanoId);
 }

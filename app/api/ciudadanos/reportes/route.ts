@@ -61,23 +61,28 @@ export async function POST(req: Request) {
       lat: comuna.lat,
       lng: comuna.lng,
     })
-    .select("id")
+    .select("*")
     .single();
   if (error) {
     console.error("Crear reporte:", error.message);
     return NextResponse.json({ error: "No pudimos guardar el reporte. Intenta de nuevo." }, { status: 500 });
   }
 
-  await c.db.from("reportes_historial").insert({ reporte_id: r.id, autor: "Portal ciudadano", estado_anterior: null, estado_nuevo: "recibido" });
+  // Historial y foto en paralelo para responder rápido
+  const historial = { reporte_id: r.id, autor: "Portal ciudadano", estado_anterior: null, estado_nuevo: "recibido" };
+  const [h] = await Promise.all([
+    c.db.from("reportes_historial").insert(historial).select("id, fecha, autor, estado_anterior, estado_nuevo, nota").single(),
+    foto ? guardarFoto(c.db, r.id, foto) : null,
+  ]);
+  if (h.error) console.error("Historial del reporte:", h.error.message);
 
-  if (foto) {
-    const path = `${r.id}.${foto.ext}`;
-    const subida = await c.db.storage.from(BUCKET_FOTOS).upload(path, foto.bytes, { contentType: foto.tipo, upsert: true });
-    if (subida.error) console.error("Foto del reporte:", subida.error.message);
-    else await c.db.from("reportes").update({ foto_path: path }).eq("id", r.id);
-  }
+  return NextResponse.json({ reporte: aReporte({ ...r, reportes_historial: h.data ? [h.data] : [] }) }, { status: 201 });
+}
 
-  const { data: completo } = await c.db.from("reportes").select(COLUMNAS).eq("id", r.id).single();
-  const urls = completo?.foto_path ? await urlsFotos(c.db, [completo.foto_path]) : new Map<string, string>();
-  return NextResponse.json({ reporte: aReporte(completo!, urls.get(completo?.foto_path)) }, { status: 201 });
+async function guardarFoto(db: NonNullable<ReturnType<typeof supabaseServidor>>, id: string, foto: NonNullable<ReturnType<typeof bytesFoto>>) {
+  const path = `${id}.${foto.ext}`;
+  const subida = await db.storage.from(BUCKET_FOTOS).upload(path, foto.bytes, { contentType: foto.tipo, upsert: true });
+  if (subida.error) return console.error("Foto del reporte:", subida.error.message);
+  const { error } = await db.from("reportes").update({ foto_path: path }).eq("id", id);
+  if (error) console.error("Ruta de la foto:", error.message);
 }
