@@ -9,6 +9,8 @@ const config: Config = {
       fontFamily: {
         // Montserrat: tipografía complementaria del Manual de Identidad Visual 2024 de la Alcaldía
         sans: ['"Montserrat Variable"', "Arial", "system-ui", "sans-serif"],
+        // Fredoka: tipografía redondeada de las piezas de la campaña (marca CALI PREPARADA)
+        campana: ['"Fredoka Variable"', '"Montserrat Variable"', "system-ui", "sans-serif"],
       },
       colors: {
         // Azul institucional (configurable desde Administración técnica)
