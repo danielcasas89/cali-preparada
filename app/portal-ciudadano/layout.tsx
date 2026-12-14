@@ -7,7 +7,7 @@ import {
   Backpack, Bell, BookOpen, Briefcase, ChevronRight, CircleHelp, ClipboardList, Home, ListChecks, LogIn, LogOut, Megaphone, MoreHorizontal, Phone, Plus,
   ShieldCheck, Siren, TriangleAlert, UserPlus, Users, X,
 } from "lucide-react";
-import { AlcaldiaLogo, Logo, LogoMark } from "@/components/layout/logo";
+import { AlcaldiaLogo, Logo, MarcaCampana } from "@/components/layout/logo";
 import { CuentaCiudadano } from "@/components/portal/cuenta-ciudadano";
 import { RequiereCuenta } from "@/components/portal/requiere-cuenta";
 import { useCollection, useConfiguracion, useSesion } from "@/lib/hooks/use-data";
@@ -87,13 +87,7 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-line bg-white px-4 py-5 lg:flex">
         <Link href={BASE} className="flex flex-col items-center gap-3 border-b border-line pb-5" aria-label="Ir al inicio del portal">
           <AlcaldiaLogo className="h-auto w-48" />
-          <span className="flex w-full items-center gap-2.5 rounded-xl bg-brand-soft px-3 py-2">
-            <LogoMark className="size-7" />
-            <span className="leading-tight">
-              <span className="block text-sm font-extrabold text-brand">{config?.nombrePlataforma ?? "Cali Preparada"}</span>
-              <span className="block text-xs font-medium text-ink-muted">Portal ciudadano</span>
-            </span>
-          </span>
+          <MarcaCampana area="Portal ciudadano" />
         </Link>
 
         <nav className="mt-4 flex-1 space-y-4 overflow-y-auto" aria-label="Portal ciudadano">
@@ -156,8 +150,8 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:gap-3 lg:px-8">
           <Link href={BASE} className="flex items-center gap-2.5 lg:hidden" aria-label="Ir al inicio del portal">
             <AlcaldiaLogo className="h-14" />
-            <span className="hidden h-8 w-px bg-line min-[420px]:block" aria-hidden />
-            <Logo name={config?.nombrePlataforma} className="hidden h-8 min-[420px]:inline-flex [&>span:last-child]:hidden sm:[&>span:last-child]:inline" />
+            <span className="hidden h-8 w-px bg-line sm:block" aria-hidden />
+            <Logo name={config?.nombrePlataforma} className="hidden h-8 sm:inline-flex" />
           </Link>
           <div className="ml-auto flex items-center gap-2">
             <a href="tel:123" className="inline-flex h-9 items-center gap-1.5 rounded-full bg-peligro px-3.5 text-[13px] font-bold text-white hover:bg-peligro/90 lg:hidden">

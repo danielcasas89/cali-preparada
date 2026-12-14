@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ComponentType, type ReactNode } from "react";
 import { Bell, ExternalLink, Menu, X } from "lucide-react";
-import { AlcaldiaLogo, LogoMark } from "./logo";
+import { AlcaldiaLogo, MarcaCampana } from "./logo";
 import { CuentaFuncionario } from "./cuenta-funcionario";
 import { useConfiguracion } from "@/lib/hooks/use-data";
 import { cn } from "@/lib/utils";
@@ -56,13 +56,7 @@ export function AppShell({ area, entidad, nav, links, alerta, children }: AppShe
         </button>
         <Link href={root ?? "/"} aria-label="Ir al inicio" className="flex w-full flex-col items-center gap-3">
           <AlcaldiaLogo className="h-auto w-48" />
-          <span className="flex w-full items-center gap-2.5 rounded-xl bg-brand-soft px-3 py-2">
-            <LogoMark className="size-7" />
-            <span className="min-w-0 leading-tight">
-              <span className="block truncate text-sm font-extrabold text-brand">{config?.nombrePlataforma ?? "Cali Preparada"}</span>
-              <span className="block truncate text-xs font-medium text-ink-muted">{area}</span>
-            </span>
-          </span>
+          <MarcaCampana area={area} />
         </Link>
         {entidad && <p className="px-1 text-center text-[11px] leading-snug text-ink-faint">{entidad}</p>}
       </div>

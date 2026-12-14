@@ -32,38 +32,36 @@ export function AlcaldiaLogo({ className, inverted = false }: { className?: stri
   );
 }
 
-/** Símbolo del programa: techo que protege una línea sísmica que se estabiliza */
-export function LogoMark({ className, inverted = false }: { className?: string; inverted?: boolean }) {
+/** Línea sísmica de las piezas de la campaña */
+function LineaSismica({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 40 40" className={cn("shrink-0", className)} aria-hidden>
-      <rect width="40" height="40" rx="10" fill={inverted ? "#FFFFFF" : "rgb(var(--brand))"} />
-      <path d="M9 19.5 20 10l11 9.5" fill="none" stroke={inverted ? "rgb(var(--brand))" : "#FFFFFF"} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M8 28h5l2.2-4.6 3 8 2.6-6.4 1.7 3H32" fill="none" stroke="#F2B233" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+    <svg viewBox="0 0 64 20" className={cn("shrink-0", className)} aria-hidden>
+      <path d="M1 12h16l3-6 4 12 4-16 4 14 3-6h28" fill="none" stroke="#F2B233" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
 
-/** Marca del programa CALI PREPARADA */
-export function Logo({ className, inverted = false, name = "CALI PREPARADA" }: { className?: string; inverted?: boolean; name?: string }) {
-  const [first, ...rest] = name.split(" ");
+/** Marca de la campaña CALI PREPARADA, como en el chaleco y la lona: letras redondeadas blancas sobre azul */
+export function MarcaCampana({ area, className }: { area?: string; className?: string }) {
   return (
-    <span className={cn("inline-flex h-9 items-center gap-2.5", className)}>
-      <LogoMark className="h-full w-auto" inverted={inverted} />
-      <span className={cn("text-[14px] tracking-[0.03em]", inverted ? "text-white" : "text-brand")}>
-        <span className="font-extrabold">{first}</span>
-        {rest.length > 0 && <span className="font-medium"> {rest.join(" ")}</span>}
+    <span className={cn("flex w-full flex-col items-center gap-1.5", className)}>
+      <span className="flex w-full items-center justify-between gap-2 rounded-2xl bg-brand px-4 py-2.5 text-white">
+        <span className="font-campana leading-[0.95]">
+          <span className="block text-[24px] font-bold tracking-[0.04em]">CALI</span>
+          <span className="block text-[15px] font-semibold tracking-[0.08em]">PREPARADA</span>
+        </span>
+        <LineaSismica className="h-6 w-16" />
       </span>
+      {area && <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink-muted">{area}</span>}
     </span>
   );
 }
 
-/** Logo de la Alcaldía + marca del programa, separados por una línea */
-export function BrandLockup({ inverted = false, name, compact = false }: { inverted?: boolean; name?: string; compact?: boolean }) {
+/** Marca compacta en una línea (barra superior y pantalla de carga) */
+export function Logo({ className, name = "CALI PREPARADA" }: { className?: string; name?: string }) {
   return (
-    <span className="flex items-center gap-3">
-      <AlcaldiaLogo inverted={inverted} className={compact ? "hidden sm:flex" : undefined} />
-      <span className={cn("h-8 w-px", inverted ? "bg-white/25" : "bg-line", compact && "hidden sm:block")} aria-hidden />
-      <Logo inverted={inverted} name={name} className="h-8" />
+    <span className={cn("inline-flex h-9 items-center whitespace-nowrap rounded-full bg-brand px-3.5 font-campana text-[15px] font-bold uppercase tracking-[0.05em] text-white", className)}>
+      {name}
     </span>
   );
 }
