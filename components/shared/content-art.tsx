@@ -1,5 +1,8 @@
 import {
   Activity,
+  CircleHelp,
+  Globe,
+  LifeBuoy,
   Backpack,
   BookOpen,
   HandHeart,
@@ -14,6 +17,9 @@ import {
 import { cn } from "@/lib/utils";
 
 const ART: Record<string, { icon: LucideIcon; bg: string; fg: string }> = {
+  "conocer-riesgo": { icon: Globe, bg: "bg-[#EEF1F4]", fg: "text-ink-muted" },
+  "despues-sismo": { icon: LifeBuoy, bg: "bg-[#E6F4EC]", fg: "text-guadua-dark" },
+  mitos: { icon: CircleHelp, bg: "bg-[#FDF3E2]", fg: "text-alerta" },
   "antes-durante-despues": { icon: Activity, bg: "bg-[#E8EEF5]", fg: "text-brand" },
   protegerse: { icon: ShieldHalf, bg: "bg-[#E6F4EC]", fg: "text-guadua-dark" },
   "riesgos-vivienda": { icon: Home, bg: "bg-[#FDF3E2]", fg: "text-alerta" },

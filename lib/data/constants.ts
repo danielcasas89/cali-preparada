@@ -147,3 +147,27 @@ export const AVISO_123 =
 
 export const AVISO_COMUNICADOS =
   "Las alertas oficiales solo pueden ser emitidas por la autoridad competente.";
+
+/** Líneas de emergencia en Cali (cartilla y afiche de la campaña) */
+export const LINEAS_EMERGENCIA = [
+  { numero: "123", nombre: "Emergencias" },
+  { numero: "119", nombre: "Bomberos" },
+  { numero: "132", nombre: "Cruz Roja" },
+  { numero: "144", nombre: "Defensa Civil" },
+  { numero: "112", nombre: "Policía" },
+] as const;
+
+export type MomentoId = "riesgo" | "antes" | "durante" | "despues" | "mitos";
+
+/** Agrupa las categorías de contenido por momento para la sección Aprende */
+export const MOMENTOS: { id: MomentoId; nombre: string; detalle: string; categorias: string[] }[] = [
+  { id: "riesgo", nombre: "Conocer el riesgo", detalle: "Por qué tiembla y qué significa", categorias: ["conocer-riesgo"] },
+  { id: "antes", nombre: "Antes", detalle: "Prepárese hoy", categorias: ["antes-durante-despues", "riesgos-vivienda", "plan-familiar", "maleta", "poblacion-prioritaria", "organizacion-comunitaria"] },
+  { id: "durante", nombre: "Durante", detalle: "Mientras tiembla", categorias: ["protegerse"] },
+  { id: "despues", nombre: "Después", detalle: "Cuando deje de temblar", categorias: ["despues-sismo", "cuidado-emocional", "primeros-auxilios", "lineas-emergencia"] },
+  { id: "mitos", nombre: "Mitos y verdades", detalle: "Lo que dice la ciencia", categorias: ["mitos"] },
+];
+
+/** Momento de una categoría; las categorías nuevas que cree el gestor caen en «Antes» */
+export const momentoDeCategoria = (categoriaId: string): MomentoId =>
+  MOMENTOS.find((m) => m.categorias.includes(categoriaId))?.id ?? "antes";

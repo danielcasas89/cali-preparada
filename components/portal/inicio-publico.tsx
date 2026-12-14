@@ -2,20 +2,25 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Backpack, ClipboardList, ListChecks, Megaphone, Phone, ShieldCheck, TriangleAlert, UserPlus } from "lucide-react";
+import { ArrowRight, Backpack, ClipboardList, ListChecks, Megaphone, ShieldCheck, TriangleAlert, UserPlus } from "lucide-react";
 import { Card, Notice } from "@/components/ui/primitives";
-import { ContentArt } from "@/components/shared/content-art";
+import { AvisoRumores, LineasEmergencia, SkylineCali, TresPasos } from "@/components/portal/campana";
 import { RegistroForm } from "@/components/portal/registro-form";
 import { useCollection } from "@/lib/hooks/use-data";
 import { comunicadosVisibles } from "@/lib/services/portal-helpers";
-import { AVISO_RUFE, CATEGORIAS_COMUNICADO, METAS } from "@/lib/data/constants";
-import { cn, formatDate, formatNumber } from "@/lib/utils";
+import { AVISO_RUFE, CATEGORIAS_COMUNICADO } from "@/lib/data/constants";
+import { cn, formatDate } from "@/lib/utils";
 
 const CON_CUENTA = [
   { icon: TriangleAlert, titulo: "Reportar una emergencia", texto: "Avise sobre grietas, muros en peligro, postes caídos o fugas de gas y agua en su barrio.", tono: "bg-peligro-soft text-peligro" },
-  { icon: ClipboardList, titulo: "Responder la encuesta", texto: "Ayude a planear talleres, kits y visitas en su comuna. Disponible muy pronto.", tono: "bg-oro-soft text-alerta" },
+  { icon: ClipboardList, titulo: "Responder la encuesta", texto: "Ayude a planear talleres, kits y visitas en su comuna. Disponible muy pronto.", tono: "bg-brand-soft text-brand" },
   { icon: ListChecks, titulo: "Seguir sus reportes", texto: "Vea en qué estado está cada reporte: recibido, validado, en gestión o cerrado.", tono: "bg-brand-soft text-brand" },
-  { icon: Backpack, titulo: "Preparar su hogar", texto: "Arme el plan familiar y revise qué le falta a su maleta de emergencia.", tono: "bg-guadua-soft text-guadua-dark" },
+  { icon: Backpack, titulo: "Preparar su hogar", texto: "Arme el plan familiar y revise qué le falta a su maleta de emergencia.", tono: "bg-brand-soft text-brand" },
+];
+
+const MITOS = [
+  { mito: "«Los sismos se pueden predecir»", verdad: "Nadie puede anunciar fecha ni hora. Un mensaje que lo anuncie es falso." },
+  { mito: "«Hay que pararse bajo el marco de la puerta»", verdad: "El marco no protege de lo que cae. Es mejor una mesa firme." },
 ];
 
 const MOMENTOS = [
@@ -39,69 +44,39 @@ const MOMENTOS = [
 export function InicioPublico() {
   const router = useRouter();
   const { data: comunicados } = useCollection("comunicados");
-  const { data: contenidos } = useCollection("contenidos");
   const avisos = comunicadosVisibles(comunicados).slice(0, 3);
-  const guias = contenidos.filter((c) => c.publicado).slice(0, 3);
 
   return (
     <div className="space-y-12 sm:space-y-14">
-      {/* Portada */}
-      <section className="overflow-hidden rounded-3xl bg-gradient-to-br from-brand to-brand-deep text-white">
-        <div className="grid gap-8 p-6 sm:p-10 lg:grid-cols-[1.4fr_1fr] lg:items-center">
+      <div className="space-y-4">
+      {/* Portada: base azul institucional con la silueta de Cali y los tres pasos de la campaña */}
+      <section className="relative overflow-hidden rounded-3xl bg-brand text-white">
+        <SkylineCali className="absolute inset-x-0 bottom-0 h-16 w-full sm:h-[120px]" />
+        <div className="relative grid gap-6 p-5 pb-20 sm:gap-8 sm:p-10 sm:pb-32 lg:grid-cols-[1.4fr_1fr] lg:items-center">
           <div>
-            <p className="text-xs font-extrabold uppercase tracking-[0.1em] text-sky-200">Programa de preparación ante sismos</p>
-            <h1 className="mt-3 text-3xl font-extrabold leading-tight text-white sm:text-[42px]">Cali se prepara para responder ante un sismo</h1>
-            <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-white/90 sm:text-base">
+            <p className="text-[11px] font-extrabold uppercase tracking-[0.1em] text-sky-200 sm:text-xs">Programa de preparación ante sismos</p>
+            <h1 className="mt-2 text-[23px] font-extrabold leading-tight text-white sm:mt-3 sm:text-[40px]">Cali se prepara para responder ante un sismo</h1>
+            <p className="mt-4 hidden max-w-xl text-base leading-relaxed text-white/90 sm:block">
               Aquí encuentra qué hacer antes, durante y después de un sismo, los comunicados del programa y, con su cuenta, un canal directo para reportar emergencias en su barrio.
             </p>
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+            <div className="mt-5 flex flex-col gap-3 sm:mt-7 sm:flex-row">
               <a href="#registro" className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-white px-6 font-bold text-brand transition-colors hover:bg-brand-soft">
                 <UserPlus className="size-5" /> Crear mi cuenta
               </a>
-              <Link href="/portal-ciudadano/ingresar" className="inline-flex h-12 items-center justify-center gap-2 rounded-xl px-6 font-bold text-white ring-1 ring-inset ring-white/40 transition-colors hover:bg-white/10">
+              <Link href="/portal-ciudadano/ingresar" className="hidden h-12 items-center justify-center gap-2 rounded-xl px-6 font-bold text-white ring-1 ring-inset ring-white/40 transition-colors hover:bg-white/10 sm:inline-flex">
                 Ya tengo cuenta
               </Link>
             </div>
           </div>
-          <div className="grid grid-cols-3 gap-3 lg:grid-cols-1">
-            {[
-              { valor: formatNumber(METAS.hogares), texto: "hogares acompañados" },
-              { valor: formatNumber(METAS.capacitados), texto: "personas en talleres" },
-              { valor: "22", texto: "comunas de Cali" },
-            ].map((m) => (
-              <div key={m.texto} className="rounded-2xl bg-white/10 p-3 ring-1 ring-inset ring-white/15 sm:p-4 lg:flex lg:items-baseline lg:gap-3">
-                <p className="tabular text-2xl font-extrabold sm:text-3xl">{m.valor}</p>
-                <p className="mt-1 text-[11px] leading-snug text-white/85 sm:text-sm lg:mt-0">{m.texto}</p>
-              </div>
-            ))}
-            <p className="col-span-3 text-[11px] text-white/70 lg:col-span-1">Metas del programa.</p>
-          </div>
+          <TresPasos className="hidden lg:block" />
         </div>
       </section>
 
-      {/* 123 */}
-      <a href="tel:123" className="flex items-center gap-4 rounded-2xl border border-peligro/25 bg-peligro-soft px-5 py-4 transition-colors hover:border-peligro/50">
-        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-peligro text-white"><Phone className="size-5" /></span>
-        <span className="min-w-0 flex-1">
-          <span className="block font-extrabold text-[#7A1510]">¿Hay peligro inmediato?</span>
-          <span className="block text-sm text-[#7A1510]/85">Llame a la línea única de emergencias. Esta plataforma no reemplaza al 123.</span>
-        </span>
-        <span className="hidden text-2xl font-extrabold text-peligro sm:block">123</span>
-      </a>
+      {/* En celular y tableta los tres pasos van debajo de la portada */}
+      <TresPasos className="border border-line lg:hidden" />
 
-      {/* Con su cuenta */}
-      <section>
-        <h2 className="text-xl font-extrabold sm:text-2xl">Con su cuenta puede</h2>
-        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {CON_CUENTA.map((c) => (
-            <Card key={c.titulo} className="rounded-2xl p-5">
-              <span className={cn("grid size-12 place-items-center rounded-xl", c.tono)}><c.icon className="size-6" /></span>
-              <h3 className="mt-4 font-extrabold">{c.titulo}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">{c.texto}</p>
-            </Card>
-          ))}
-        </div>
-      </section>
+      <LineasEmergencia />
+      </div>
 
       {/* Qué hacer */}
       <section>
@@ -125,7 +100,21 @@ export function InicioPublico() {
         </div>
       </section>
 
-      {/* Comunicados y guías */}
+      {/* Con su cuenta */}
+      <section>
+        <h2 className="text-xl font-extrabold sm:text-2xl">Con su cuenta puede</h2>
+        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {CON_CUENTA.map((c) => (
+            <Card key={c.titulo} className="rounded-2xl p-5">
+              <span className={cn("grid size-12 place-items-center rounded-xl", c.tono)}><c.icon className="size-6" /></span>
+              <h3 className="mt-4 font-extrabold">{c.titulo}</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">{c.texto}</p>
+            </Card>
+          ))}
+        </div>
+      </section>
+
+      {/* Mitos y comunicados */}
       <section className="grid gap-5 lg:grid-cols-2">
         <Card className="rounded-3xl p-5 sm:p-6">
           <div className="flex items-center justify-between">
@@ -148,20 +137,18 @@ export function InicioPublico() {
         </Card>
         <Card className="rounded-3xl p-5 sm:p-6">
           <div className="flex items-center justify-between">
-            <h2 className="font-extrabold">Aprenda en pocos minutos</h2>
-            <Link href="/portal-ciudadano/aprende" className="text-sm font-bold text-brand hover:underline">Ver todo</Link>
+            <h2 className="font-extrabold">Mitos y verdades</h2>
+            <Link href="/portal-ciudadano/aprende?momento=mitos" className="text-sm font-bold text-brand hover:underline">Ver todos</Link>
           </div>
-          <div className="mt-4 space-y-3">
-            {guias.map((c) => (
-              <Link key={c.id} href={`/portal-ciudadano/aprende/${c.id}`} className="flex overflow-hidden rounded-2xl border border-line transition-colors hover:border-brand/30">
-                <ContentArt categoriaId={c.categoriaId} imagen={c.imagen} className="h-auto w-24 shrink-0 [&_svg.relative]:size-7" alt={c.titulo} />
-                <span className="p-3">
-                  <span className="block text-[14px] font-bold leading-snug">{c.titulo}</span>
-                  <span className="mt-0.5 line-clamp-2 block text-[13px] text-ink-muted">{c.descripcion}</span>
-                </span>
-              </Link>
+          <div className="mt-4 space-y-2.5">
+            {MITOS.map((m) => (
+              <div key={m.mito} className="rounded-xl bg-fog px-3.5 py-3">
+                <p className="text-sm font-bold"><span className="text-[#A3160F]">Mito:</span> {m.mito}</p>
+                <p className="mt-1 text-[13px] leading-relaxed text-ink/85"><b className="text-guadua-dark">Verdad:</b> {m.verdad}</p>
+              </div>
             ))}
           </div>
+          <AvisoRumores className="mt-3" />
         </Card>
       </section>
 
