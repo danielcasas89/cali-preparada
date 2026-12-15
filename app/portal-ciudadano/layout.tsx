@@ -65,6 +65,7 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
     { href: `${BASE}/comunicados`, label: "Comunicados", icon: Megaphone, badge: conCuenta ? nuevos : 0 },
     { href: `${BASE}/emergencias`, label: "Directorio", icon: Siren },
     { href: `${BASE}/aprende?momento=mitos`, label: "Mitos y verdades", icon: CircleHelp },
+    { href: `${BASE}/verificar-encuestador`, label: "Verifica a tu encuestador", icon: ShieldCheck },
   ];
   const grupos: { titulo?: string; items: NavItem[] }[] = conCuenta
     ? [
@@ -244,6 +245,7 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
                   : [{ href: `${BASE}/ingresar`, label: "Ingresar", icon: LogIn, badge: 0 }]),
                 { href: `${BASE}/emergencias`, label: "Directorio", icon: Siren, badge: 0 },
                 { href: `${BASE}/aprende?momento=mitos`, label: "Mitos y verdades", icon: CircleHelp, badge: 0 },
+                { href: `${BASE}/verificar-encuestador`, label: "Verifica a tu encuestador", icon: ShieldCheck, badge: 0 },
                 ...LEGALES.map((e) => ({ ...e, badge: 0 })),
               ].map((l) => (
                 <Link key={l.href} href={l.href} className="flex items-center gap-3 rounded-card border border-line p-3.5 text-sm font-medium">

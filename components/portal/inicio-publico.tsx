@@ -76,6 +76,15 @@ export function InicioPublico() {
       <TresPasos className="border border-line lg:hidden" />
 
       <LineasEmergencia />
+      <Link href="/portal-ciudadano/verificar-encuestador" className="flex items-center gap-3.5 rounded-2xl border border-line bg-white p-4 transition-colors hover:border-brand/30 sm:px-5">
+        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand"><ShieldCheck className="size-6" /></span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[15px] font-extrabold">¿Te llamaron para una encuesta?</span>
+          <span className="block text-[13px] text-ink-muted">Verifica que el encuestador hace parte del equipo de Cali Preparada.</span>
+        </span>
+        <span className="hidden items-center gap-1 text-sm font-bold text-brand sm:flex">Verificar <ArrowRight className="size-4" /></span>
+        <ArrowRight className="size-5 shrink-0 text-brand sm:hidden" />
+      </Link>
       </div>
 
       {/* Qué hacer */}
