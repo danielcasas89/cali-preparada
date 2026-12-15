@@ -46,6 +46,7 @@ export async function ingresarCiudadano(input: IngresoInput) {
     c = d.ciudadano as Ciudadano;
     // Deja una copia en este navegador para que el resto del portal la encuentre
     await repos.ciudadanos.upsert(c);
+    await sincronizarPreparacion();
   }
   const actual = await docs.sesion.get();
   await docs.sesion.set({ tipo: "ciudadano", ciudadanoId: c.id, usuarioId: actual?.usuarioId ?? null });
@@ -67,6 +68,7 @@ export async function sincronizarSesionCiudadano() {
   }
   const { ciudadano } = (await r.json()) as { ciudadano: Ciudadano };
   await repos.ciudadanos.upsert(ciudadano);
+  sincronizarPreparacion();
   if (actual?.ciudadanoId !== ciudadano.id) {
     await docs.sesion.set({ tipo: "ciudadano", ciudadanoId: ciudadano.id, usuarioId: actual?.usuarioId ?? null });
   }
@@ -86,8 +88,27 @@ export async function cerrarSesionCiudadano() {
   await docs.sesion.set({ tipo: "ciudadano", ciudadanoId: "", usuarioId: actual?.usuarioId ?? null });
 }
 
+/** PUT a la API de preparación. null si no hay base de datos (demo local). */
+async function guardarPreparacion<T>(body: unknown): Promise<T | null> {
+  const r = await fetch("/api/ciudadanos/preparacion", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (r.status === 503) return null;
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error ?? "No pudimos guardar. Intenta de nuevo.");
+  return d as T;
+}
+
+/** Trae del servidor el plan familiar y el kit del ciudadano de la sesión */
+export async function sincronizarPreparacion() {
+  const r = await fetch("/api/ciudadanos/preparacion", { cache: "no-store" }).catch(() => null);
+  if (!r?.ok) return;
+  const { plan, kit } = (await r.json()) as { plan: PlanFamiliar | null; kit: KitChecklist | null };
+  if (plan) await repos.planes.upsert(plan);
+  if (kit) await repos.checklists.upsert(kit);
+}
+
 export async function guardarPlan(ciudadanoId: string, input: PlanInput) {
-  const plan: PlanFamiliar = { id: ciudadanoId, ...input, actualizado: new Date().toISOString() };
+  const r = await guardarPreparacion<{ plan: PlanFamiliar }>({ plan: input });
+  const plan: PlanFamiliar = r?.plan ?? { id: ciudadanoId, ...input, actualizado: new Date().toISOString() };
   await repos.planes.upsert(plan);
   return plan;
 }
@@ -110,13 +131,22 @@ export function avancePlan(plan?: PlanFamiliar | null) {
 
 export async function actualizarChecklist(ciudadanoId: string, items: Record<string, boolean>, revisado = false) {
   const actual = await repos.checklists.getById(ciudadanoId);
-  const checklist: KitChecklist = {
+  const local: KitChecklist = {
     id: ciudadanoId,
     items,
     ultimaRevision: revisado ? new Date().toISOString() : actual?.ultimaRevision ?? null,
   };
-  await repos.checklists.upsert(checklist);
-  return checklist;
+  // Se marca de una vez en pantalla; luego se confirma con el servidor
+  await repos.checklists.upsert(local);
+  try {
+    const r = await guardarPreparacion<{ kit: KitChecklist }>({ kit: { items, revisado } });
+    if (r) await repos.checklists.upsert(r.kit);
+    return r?.kit ?? local;
+  } catch (e) {
+    if (actual) await repos.checklists.upsert(actual);
+    else await repos.checklists.remove(ciudadanoId);
+    throw e;
+  }
 }
 
 /** Envía el reporte al servidor. Sin base de datos (demo local) se guarda en el navegador. */

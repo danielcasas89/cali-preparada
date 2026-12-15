@@ -23,10 +23,15 @@ export default function KitPage() {
   const disponibles = KIT_ITEMS.filter((i) => items[i.id]).length;
   const revision = estadoRevisionKit(checklist);
 
-  const toggle = (id: string) => actualizarChecklist(ciudadano.id, { ...items, [id]: !items[id] });
+  const fallo = (e: unknown) => toast("error", "No se pudo guardar", (e as Error).message);
+  const toggle = (id: string) => actualizarChecklist(ciudadano.id, { ...items, [id]: !items[id] }).catch(fallo);
   const marcarRevision = async () => {
-    await actualizarChecklist(ciudadano.id, items, true);
-    toast("exito", "Revisión registrada", `Te recordaremos revisar tu kit en ${DIAS_REVISION_KIT} días.`);
+    try {
+      await actualizarChecklist(ciudadano.id, items, true);
+      toast("exito", "Revisión registrada", `Te recordaremos revisar tu kit en ${DIAS_REVISION_KIT} días.`);
+    } catch (e) {
+      fallo(e);
+    }
   };
 
   return (
