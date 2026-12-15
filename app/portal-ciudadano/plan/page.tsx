@@ -74,7 +74,11 @@ function PlanContent() {
   const avance = editando ? avanceVivo : avancePlan(plan);
 
   const onSubmit = async (data: PlanInput) => {
-    await guardarPlan(ciudadano.id, data);
+    try {
+      await guardarPlan(ciudadano.id, data);
+    } catch (e) {
+      return toast("error", "No se pudo guardar el plan", (e as Error).message);
+    }
     toast("exito", "Plan familiar guardado", `Tu plan está ${avancePlan({ ...data, id: "", actualizado: "" })}% diligenciado.`);
     setEditando(false);
   };
