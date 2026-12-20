@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { NumeroSorteo } from "@/components/portal/numero-sorteo";
 import { ArrowRight, Backpack, BookOpen, ChevronRight, ClipboardList, Megaphone, Phone, TriangleAlert, Users } from "lucide-react";
 import { Card, Progress } from "@/components/ui/primitives";
 import { ContentArt } from "@/components/shared/content-art";
@@ -57,6 +58,8 @@ export function MiEspacio() {
         <h1 className="text-2xl font-extrabold sm:text-3xl">Hola, {ciudadano.nombres}</h1>
         <p className="mt-1 text-sm text-ink-muted sm:text-[15px]">{cat.comuna(ciudadano.comunaId)} · Barrio {cat.barrio(ciudadano.barrioId)}</p>
       </div>
+
+      <NumeroSorteo numero={ciudadano.numeroSorteo} />
 
       <section className="grid gap-5 lg:grid-cols-2" aria-label="Acciones principales">
         <div className="flex flex-col justify-between gap-6 rounded-3xl bg-gradient-to-br from-peligro to-[#9E1A14] p-6 text-white sm:p-7">

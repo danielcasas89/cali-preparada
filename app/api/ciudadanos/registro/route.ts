@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { registroSchema } from "@/lib/validations";
 import { supabaseServidor } from "@/lib/supabase/servidor";
-import { cifrarContrasena } from "@/lib/auth/ciudadanos";
+import { cifrarContrasena, numeroSorteo } from "@/lib/auth/ciudadanos";
 import { cookieCiudadano, firmarSesionCiudadano, secretoSesion } from "@/lib/auth/token";
 import { barriosSeed, comunasSeed } from "@/lib/data/catalogos";
 
@@ -54,7 +54,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "No pudimos guardar el registro. Intenta de nuevo." }, { status: 500 });
   }
 
-  const res = NextResponse.json({ id: data.id, fechaRegistro: data.fecha_registro }, { status: 201 });
+  const res = NextResponse.json({ id: data.id, fechaRegistro: data.fecha_registro, numeroSorteo: await numeroSorteo(data.id) }, { status: 201 });
   // Queda con la sesión iniciada
   const secreto = secretoSesion();
   if (secreto) res.cookies.set(cookieCiudadano(await firmarSesionCiudadano(data.id, secreto)));

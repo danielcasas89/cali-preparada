@@ -7,12 +7,19 @@ import { registrarEvento } from "./auditoria";
 import { coordenadasDemo } from "./geo";
 
 /** Guarda el registro en la base de datos (Supabase). Si no está configurada, devuelve null. */
-async function guardarEnBaseDeDatos(input: RegistroInput): Promise<{ id: string; fechaRegistro: string } | null> {
+async function guardarEnBaseDeDatos(input: RegistroInput): Promise<{ id: string; fechaRegistro: string; numeroSorteo: string | null } | null> {
   const r = await fetch("/api/ciudadanos/registro", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input) });
   if (r.status === 503) return null;
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(d.error ?? "No fue posible completar el registro.");
   return d;
+}
+
+/** Demo local sin base de datos: número libre al azar entre los ciudadanos del navegador */
+function numeroLocal(ciudadanos: Ciudadano[]) {
+  const usados = new Set(ciudadanos.map((c) => c.numeroSorteo));
+  const libres = Array.from({ length: 1000 }, (_, i) => String(i).padStart(3, "0")).filter((n) => !usados.has(n));
+  return libres[Math.floor(Math.random() * libres.length)];
 }
 
 export async function registrarCiudadano(input: RegistroInput) {
@@ -23,7 +30,12 @@ export async function registrarCiudadano(input: RegistroInput) {
   const guardado = await guardarEnBaseDeDatos(input);
   // La contraseña solo viaja al servidor; nunca se guarda en el navegador
   const { contrasena: _c, confirmarContrasena: _cc, ...datos } = input;
-  const ciudadano: Ciudadano = { id: guardado?.id ?? uid("ci"), ...datos, fechaRegistro: guardado?.fechaRegistro ?? new Date().toISOString() };
+  const ciudadano: Ciudadano = {
+    id: guardado?.id ?? uid("ci"),
+    ...datos,
+    fechaRegistro: guardado?.fechaRegistro ?? new Date().toISOString(),
+    numeroSorteo: guardado ? guardado.numeroSorteo ?? undefined : numeroLocal(ciudadanos),
+  };
   await repos.ciudadanos.create(ciudadano);
   // El nuevo registro pasa a ser el perfil ciudadano activo de la demostración
   await docs.sesion.set({ tipo: "ciudadano", ciudadanoId: ciudadano.id, usuarioId: (await docs.sesion.get())?.usuarioId ?? null });
