@@ -32,7 +32,7 @@ export async function buscarCiudadano(id: string): Promise<Ciudadano | null | "s
   return data ? aCiudadano(data) : null;
 }
 
-const COLUMNAS = "id, tipo_documento, numero_documento, nombres, apellidos, telefono, email, comuna, barrio, direccion, autoriza_datos, acepta_terminos, fecha_registro";
+const COLUMNAS = "id, tipo_documento, numero_documento, nombres, apellidos, telefono, email, comuna, barrio, direccion, autoriza_datos, acepta_terminos, fecha_registro, numero_sorteo";
 
 // En la base se guardan comuna y barrio por nombre; la app trabaja con sus identificadores
 function aCiudadano(d: Record<string, any>): Ciudadano {
@@ -52,6 +52,7 @@ function aCiudadano(d: Record<string, any>): Ciudadano {
     autorizaDatos: d.autoriza_datos,
     aceptaTerminos: d.acepta_terminos,
     fechaRegistro: d.fecha_registro,
+    numeroSorteo: d.numero_sorteo ?? undefined,
   };
 }
 
@@ -67,4 +68,16 @@ export async function hashToken(token: string) {
 export function nuevoToken() {
   const bytes = crypto.getRandomValues(new Uint8Array(32));
   return Buffer.from(bytes).toString("base64url");
+}
+
+/** Número del sorteo del ciudadano; lo asigna si aún no tiene. null si se agotaron. */
+export async function numeroSorteo(id: string): Promise<string | null> {
+  const db = supabaseServidor();
+  if (!db) return null;
+  const { data, error } = await db.rpc("asignar_numero_sorteo", { p_ciudadano: id });
+  if (error) {
+    console.error("Número del sorteo:", error.message);
+    return null;
+  }
+  return (data as string | null) ?? null;
 }

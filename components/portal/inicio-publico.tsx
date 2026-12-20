@@ -165,9 +165,9 @@ export function InicioPublico() {
       <section id="registro" className="scroll-mt-24 grid gap-6 lg:grid-cols-[1fr_1.5fr]">
         <div>
           <h2 className="text-xl font-extrabold sm:text-2xl">Crea tu cuenta</h2>
-          <p className="mt-2 text-[15px] leading-relaxed text-ink-muted">Es gratis y toma unos 3 minutos. Después podrás reportar emergencias y responder la encuesta del programa.</p>
+          <p className="mt-2 text-[15px] leading-relaxed text-ink-muted">Es gratis y toma unos 3 minutos. Recibes un número de 3 cifras que juega en el sorteo con la Lotería del Valle, y podrás reportar emergencias.</p>
           <ol className="mt-5 space-y-3">
-            {["Completa tus datos y crea tu contraseña", "Autoriza el tratamiento de tus datos", "¡Listo! Entras de una a tu cuenta"].map((t, i) => (
+            {["Completa tus datos y crea tu contraseña", "Autoriza el tratamiento de tus datos", "¡Listo! Recibes tu número para el sorteo"].map((t, i) => (
               <li key={t} className="flex items-center gap-3 text-sm font-semibold">
                 <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand text-white">{i + 1}</span> {t}
               </li>

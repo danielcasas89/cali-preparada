@@ -4,11 +4,12 @@ import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { BrickWall, Building2, Check, CheckCircle2, ChevronDown, Copy, ChevronLeft, ChevronRight, CircleHelp, Droplets, FileWarning, Phone, UtilityPole } from "lucide-react";
+import { BrickWall, Building2, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, Droplets, FileWarning, Phone, UtilityPole } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, EmptyState, Field, Input, Notice, Textarea } from "@/components/ui/primitives";
 import { ComunaBarrioFields, ImageInput } from "@/components/forms/fields";
 import { UbicacionGPS, type PuntoGPS } from "@/components/portal/ubicacion-gps";
+import { BotonCopiar } from "@/components/ui/boton-copiar";
 import { EstadoReporteBadge } from "@/components/shared/status";
 import { useFeedback } from "@/components/providers/feedback-provider";
 import { useCatalogos, useCollection, useSesion } from "@/lib/hooks/use-data";
@@ -76,7 +77,7 @@ function NuevoReporte({ onVerMis }: { onVerMis: () => void }) {
         <p className="mt-2 text-sm text-ink-muted">Número de radicado</p>
         <div className="mt-2 flex items-center justify-center gap-2">
           <p className="tabular text-2xl font-bold tracking-wide text-brand">{enviado.radicado}</p>
-          <CopiarRadicado radicado={enviado.radicado} />
+          <BotonCopiar texto={enviado.radicado} compartir={`Mi reporte en Cali Preparada: ${enviado.radicado}`} etiqueta="Copiar radicado" />
         </div>
         <p className="mt-1 text-xs text-ink-muted">Guárdalo: con él puedes hacer seguimiento a tu reporte.</p>
         <p className="mt-4 text-sm text-ink-muted">El equipo del programa revisará la información. Puedes consultar el estado en «Mis reportes». Este reporte no es una alerta oficial.</p>
@@ -187,34 +188,6 @@ function NuevoReporte({ onVerMis }: { onVerMis: () => void }) {
         )}
       </div>
     </form>
-  );
-}
-
-/** Copia el radicado al portapapeles (o abre el menú para compartir en el celular si no se puede copiar) */
-function CopiarRadicado({ radicado }: { radicado: string }) {
-  const { toast } = useFeedback();
-  const [copiado, setCopiado] = useState(false);
-  const copiar = async () => {
-    try {
-      await navigator.clipboard.writeText(radicado);
-      setCopiado(true);
-      toast("exito", "Radicado copiado", "Pégalo donde quieras guardarlo.");
-      setTimeout(() => setCopiado(false), 2500);
-    } catch {
-      if (navigator.share) navigator.share({ text: `Mi reporte en Cali Preparada: ${radicado}` }).catch(() => null);
-      else toast("error", "No se pudo copiar", "Selecciona el número y cópialo manualmente.");
-    }
-  };
-  return (
-    <button
-      type="button"
-      onClick={copiar}
-      className="grid size-10 place-items-center rounded-xl border border-line bg-white text-ink-muted hover:bg-fog hover:text-brand"
-      aria-label={copiado ? "Radicado copiado" : "Copiar radicado"}
-      title={copiado ? "Copiado" : "Copiar"}
-    >
-      {copiado ? <Check className="size-5 text-guadua" /> : <Copy className="size-5" />}
-    </button>
   );
 }
 

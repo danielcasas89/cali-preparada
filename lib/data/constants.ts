@@ -171,3 +171,6 @@ export const MOMENTOS: { id: MomentoId; nombre: string; detalle: string; categor
 /** Momento de una categoría; las categorías nuevas que cree el gestor caen en «Antes» */
 export const momentoDeCategoria = (categoriaId: string): MomentoId =>
   MOMENTOS.find((m) => m.categorias.includes(categoriaId))?.id ?? "antes";
+
+/** Sorteo para incentivar el registro: número de 3 cifras que juega con la lotería */
+export const SORTEO = { loteria: "Lotería del Valle", fecha: null as string | null };

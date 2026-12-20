@@ -54,6 +54,8 @@ export interface Ciudadano extends Entity {
   autorizaDatos: boolean;
   aceptaTerminos: boolean;
   fechaRegistro: string;
+  /** Número de 3 cifras para el sorteo (000–999) */
+  numeroSorteo?: string;
 }
 
 export interface ContactoEmergencia {
