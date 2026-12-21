@@ -13,7 +13,7 @@ import { cn, formatDate } from "@/lib/utils";
 
 const CON_CUENTA = [
   { icon: TriangleAlert, titulo: "Reportar una emergencia", texto: "Avísanos de grietas, muros en peligro, postes caídos o fugas de gas y agua en tu barrio.", tono: "bg-peligro-soft text-peligro" },
-  { icon: ClipboardList, titulo: "Responder la encuesta", texto: "Ayúdanos a planear talleres, kits y visitas en tu comuna. Muy pronto.", tono: "bg-brand-soft text-brand" },
+  { icon: ClipboardList, titulo: "Responder la encuesta", texto: "Ayúdanos a planear talleres, kits y visitas en tu comuna.", tono: "bg-brand-soft text-brand" },
   { icon: ListChecks, titulo: "Seguir tus reportes", texto: "Mira en qué estado está cada reporte: recibido, validado, en gestión o cerrado.", tono: "bg-brand-soft text-brand" },
   { icon: Backpack, titulo: "Preparar tu hogar", texto: "Arma tu plan familiar y revisa qué le falta a tu maleta de emergencia.", tono: "bg-brand-soft text-brand" },
 ];
