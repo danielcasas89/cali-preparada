@@ -1,6 +1,7 @@
 "use client";
 
-import { BarChart3, Boxes, Download, GraduationCap, Home, MapPinned, MessageSquareWarning } from "lucide-react";
+import { useState } from "react";
+import { BarChart3, Boxes, ClipboardList, Download, GraduationCap, Home, MapPinned, MessageSquareWarning } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, PageHeader } from "@/components/ui/primitives";
 import { useFeedback } from "@/components/providers/feedback-provider";
@@ -71,6 +72,23 @@ export default function InformesPage() {
     } else toast("error", "El informe no tiene registros");
   };
 
+  const [bajando, setBajando] = useState(false);
+  const exportarEncuestas = async () => {
+    setBajando(true);
+    try {
+      const r = await fetch("/api/funcionarios/encuestas", { cache: "no-store" });
+      const d = await r.json().catch(() => ({}));
+      if (r.status === 503) return toast("error", "Sin base de datos", "Las encuestas del portal se guardan en Supabase.");
+      if (!r.ok) return toast("error", "No se pudo exportar", d.error);
+      if (downloadCSV("encuestas-portal", d.filas)) {
+        registrarExportacion("el informe «Encuestas del portal»");
+        toast("exito", "Informe exportado", `${d.filas.length} encuestas (CSV).`);
+      } else toast("error", "Todavía no hay encuestas enviadas");
+    } finally {
+      setBajando(false);
+    }
+  };
+
   return (
     <div>
       <PageHeader title="Reportes e informes" description="Descargue informes en CSV (separador punto y coma, compatible con Excel)." />
@@ -86,6 +104,12 @@ export default function InformesPage() {
             <Button variant="outline" className="mt-4 self-start" onClick={() => exportar(i)}><Download /> Exportar CSV</Button>
           </Card>
         ))}
+        <Card className="flex flex-col p-5">
+          <div className="grid size-10 place-items-center rounded-xl bg-brand-soft text-brand"><ClipboardList className="size-5" /></div>
+          <h2 className="mt-4 font-semibold">Encuestas del portal</h2>
+          <p className="mt-1 flex-1 text-sm text-ink-muted">Encuestas enviadas por los ciudadanos. Nombre y contacto solo de quienes autorizaron que los contacten.</p>
+          <Button variant="outline" className="mt-4 self-start" loading={bajando} onClick={exportarEncuestas}><Download /> Exportar CSV</Button>
+        </Card>
       </div>
 
       <Card className="mt-6">

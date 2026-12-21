@@ -80,13 +80,13 @@ export function MiEspacio() {
           <div>
             <div className="flex items-center justify-between">
               <span className="grid size-12 place-items-center rounded-2xl bg-oro-soft text-alerta"><ClipboardList className="size-6" /></span>
-              <span className="rounded-full bg-oro-soft px-2.5 py-1 text-xs font-bold text-alerta">En preparación</span>
+              <span className="rounded-full bg-oro-soft px-2.5 py-1 text-xs font-bold text-alerta">Unos 10 minutos</span>
             </div>
             <h2 className="mt-4 text-2xl font-extrabold">Encuesta del programa</h2>
-            <p className="mt-2 text-[15px] leading-relaxed text-ink-muted">Pronto podrás responder aquí la encuesta del programa. Te avisaremos cuando esté lista.</p>
+            <p className="mt-2 text-[15px] leading-relaxed text-ink-muted">Cuéntanos cómo está tu hogar después del sismo. Puedes guardar y seguir después.</p>
           </div>
           <Link href="/portal-ciudadano/encuesta" className="inline-flex h-12 w-fit items-center gap-2 rounded-xl border-[1.5px] border-line px-5 font-bold text-brand transition-colors hover:bg-brand-soft">
-            Ver la encuesta <ChevronRight className="size-4" />
+            Responder la encuesta <ChevronRight className="size-4" />
           </Link>
         </div>
       </section>

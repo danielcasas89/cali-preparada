@@ -74,7 +74,7 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
           titulo: "Mi cuenta",
           items: [
             { href: `${BASE}/reportes`, label: "Reportar emergencia", icon: TriangleAlert },
-            { href: `${BASE}/encuesta`, label: "Encuesta", icon: ClipboardList, etiqueta: "Pronto" },
+            { href: `${BASE}/encuesta`, label: "Encuesta", icon: ClipboardList },
             { href: `${BASE}/plan`, label: "Mi plan familiar", icon: Users },
             { href: `${BASE}/kit`, label: "Mi kit", icon: Backpack },
           ],
